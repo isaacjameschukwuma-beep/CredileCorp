@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>CREDICORP Intelligence</title>
+<style>
+:root {
+  --brand:      #108050;
+  --brand-dk:   #0a5c38;
+  --brand-mid:  #208060;
+  --brand-pale: #eef8f3;
+  --brand-lt:   #d4ede2;
+  --gold:       #e6be2f;
+  --gold-dk:    #b8961f;
+  --red:        #dc2626;
+  --bg:         #f2f7f4;
+  --surface:    #ffffff;
+  --surface2:   #f7fbf9;
+  --line:       rgba(16,128,80,0.13);
+  --line-hi:    rgba(16,128,80,0.28);
+  --text:       #0d2d1e;
+  --text2:      #3d6650;
+  --text3:      #7aab90;
+  --header:     54px;
+  --r:          13px;
+  --r-sm:       7px;
+  --ease:       cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;overflow:hidden;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  display:flex;flex-direction:column;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 70% 55% at 5% 0%,rgba(16,128,80,0.08) 0%,transparent 55%),
+    radial-gradient(ellipse 50% 40% at 95% 100%,rgba(42,184,184,0.05) 0%,transparent 55%);
+}
+
+/* TOPBAR */
+.topbar{
+  position:relative;z-index:100;flex-shrink:0;
+  display:flex;align-items:center;justify-content:space-between;
+  height:var(--header);padding:0 18px;
+  background:var(--surface);
+  border-bottom:1.5px solid var(--line);
+  box-shadow:0 1px 6px rgba(16,128,80,0.07);
+}
+.logo-area{display:flex;align-items:center;gap:9px;}
+.logo-full{height:26px;width:auto;object-fit:contain;}
+.logo-divider{width:1px;height:18px;background:var(--line-hi);margin:0 2px;}
+.logo-sub{font-size:11px;color:var(--text3);font-weight:500;letter-spacing:.3px;}
+.status{
+  display:flex;align-items:center;gap:6px;
+  font-size:10.5px;color:var(--brand);
+  font-family:ui-monospace,"SF Mono",monospace;
+  background:var(--brand-pale);padding:5px 12px;border-radius:20px;border:1px solid var(--line);
+}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--brand);animation:ripple 2s infinite;flex-shrink:0;}
+@keyframes ripple{0%{box-shadow:0 0 0 0 rgba(16,128,80,0.4);}70%{box-shadow:0 0 0 8px rgba(16,128,80,0);}100%{box-shadow:0 0 0 0 rgba(16,128,80,0);}}
+
+/* MAIN LAYOUT — full width chat only */
+.chat-wrap{display:flex;flex-direction:column;flex:1;overflow:hidden;position:relative;z-index:1;max-width:860px;width:100%;margin:0 auto;}
+
+/* MESSAGES */
+.chat-msgs{
+  flex:1;overflow-y:auto;padding:24px 20px;
+  display:flex;flex-direction:column;gap:16px;scroll-behavior:smooth;
+  position:relative;
+}
+/* faded logo watermark — sits behind messages */
+.chat-msgs::before{
+  content:'';
+  position:sticky;
+  top:50%;left:50%;
+  width:320px;height:160px;
+  transform:translate(-50%,-50%);
+  background-image:var(--wm-logo);
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-position:center;
+  opacity:0.045;
+  pointer-events:none;
+  z-index:0;
+  align-self:center;
+  flex-shrink:0;
+  margin-top:-160px;
+}
+.chat-msgs::-webkit-scrollbar{width:3px;}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px;}
+
+/* MSG */
+.msg{display:flex;gap:10px;animation:fadeUp 240ms var(--ease);position:relative;z-index:1;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:none;}}
+.msg.user{flex-direction:row-reverse;}
+.avatar{
+  width:30px;height:30px;border-radius:50%;flex-shrink:0;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;margin-top:2px;
+}
+.avatar.ai{border:1.5px solid var(--line-hi);background:var(--surface);}
+.avatar.ai img{width:100%;height:100%;object-fit:cover;border-radius:50%;}
+.avatar.user{background:var(--brand);color:#fff;font-size:10px;font-weight:700;font-family:ui-monospace,monospace;}
+.msg-body{flex:1;max-width:720px;}
+.msg.user .msg-body{display:flex;justify-content:flex-end;}
+
+/* BUBBLES */
+.bubble{padding:14px 17px;border-radius:13px;font-size:13.5px;line-height:1.72;}
+.bubble.ai{
+  background:var(--surface);border:1px solid var(--line);
+  border-radius:3px 13px 13px 13px;
+  box-shadow:0 2px 10px rgba(16,128,80,0.07);width:100%;
+}
+.bubble.user{
+  background:var(--brand);color:#fff;
+  border-radius:13px 3px 13px 13px;
+  box-shadow:0 3px 10px rgba(16,128,80,0.22);
+  max-width:82%;
+}
+
+/* RESPONSE LAYERS */
+.layer{margin-bottom:12px;}
+.layer:last-child{margin-bottom:0;}
+.layer-tag{
+  display:inline-flex;align-items:center;gap:4px;
+  font-family:ui-monospace,"SF Mono",monospace;
+  font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;
+  padding:3px 9px;border-radius:20px;margin-bottom:7px;
+}
+.layer-tag.fact{background:rgba(16,128,80,0.09);color:var(--brand-dk);border:1px solid rgba(16,128,80,0.18);}
+.layer-tag.insight{background:rgba(230,190,47,0.10);color:var(--gold-dk);border:1px solid rgba(230,190,47,0.22);}
+.layer-tag.gap{background:#fef2f2;color:var(--red);border:1px solid rgba(220,38,38,0.15);}
+.layer-body{font-size:13.5px;line-height:1.74;color:var(--text);}
+.layer-body strong{color:var(--brand-dk);font-weight:600;}
+.mode-badge{font-family:ui-monospace,"SF Mono",monospace;font-size:9px;color:var(--text3);letter-spacing:1px;display:inline-block;margin-bottom:10px;}
+
+/* STATS */
+.stats{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0;}
+.stat{padding:9px 13px;border-radius:var(--r-sm);background:var(--surface2);border:1px solid var(--line);min-width:90px;transition:all 180ms var(--ease);}
+.stat:hover{border-color:var(--line-hi);}
+.stat-v{font-size:17px;font-weight:700;color:var(--brand);}
+.stat-k{font-size:10px;color:var(--text3);margin-top:1px;font-family:ui-monospace,monospace;}
+
+/* CONFIDENCE */
+.conf{display:flex;align-items:center;gap:9px;margin-top:12px;padding-top:11px;border-top:1px solid var(--line);}
+.conf-lbl{font-family:ui-monospace,monospace;font-size:9px;color:var(--text3);letter-spacing:1.5px;text-transform:uppercase;}
+.conf-bar{flex:1;height:3px;background:rgba(16,128,80,0.10);border-radius:2px;overflow:hidden;}
+.conf-fill{height:100%;border-radius:2px;transition:width .8s var(--ease);}
+.conf-hi  .conf-fill{background:linear-gradient(90deg,var(--brand),#3dbb6e);}
+.conf-mid .conf-fill{background:linear-gradient(90deg,#c9963a,var(--gold));}
+.conf-lo  .conf-fill{background:linear-gradient(90deg,#c0392b,#e05c5c);}
+.conf-pct{font-family:ui-monospace,monospace;font-size:10px;font-weight:600;color:var(--text3);min-width:26px;}
+
+/* TYPING */
+.typing-wrap{display:flex;gap:10px;position:relative;z-index:1;}
+.typing-bub{padding:12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:3px 13px 13px 13px;display:flex;align-items:center;gap:4px;}
+.tdot{width:5px;height:5px;border-radius:50%;background:var(--brand);opacity:.4;animation:tb 1.2s ease-in-out infinite;}
+.tdot:nth-child(2){animation-delay:.2s;}
+.tdot:nth-child(3){animation-delay:.4s;}
+@keyframes tb{0%,60%,100%{transform:translateY(0);opacity:.4;}30%{transform:translateY(-5px);opacity:1;}}
+
+/* SUGGESTIONS */
+.sugs{
+  padding:8px 20px 9px;background:var(--surface);
+  border-top:1px solid var(--line);
+  display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.sugs-lbl{font-family:ui-monospace,monospace;font-size:9px;color:var(--text3);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;}
+.sug{
+  padding:5px 12px;border-radius:20px;background:var(--surface2);border:1px solid var(--line);
+  font-size:11.5px;color:var(--text2);cursor:pointer;transition:all 180ms var(--ease);white-space:nowrap;
+}
+.sug:hover{border-color:var(--brand);color:var(--brand);transform:translateY(-1px);}
+
+/* MODE SELECTOR — replaces old tab nav */
+.input-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:7px;
+}
+.mode-select-wrap{display:flex;align-items:center;gap:8px;}
+.mode-label{
+  font-family:ui-monospace,"SF Mono",monospace;
+  font-size:9px;font-weight:600;letter-spacing:1.5px;
+  text-transform:uppercase;color:var(--text3);white-space:nowrap;
+}
+.mode-select{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  font-size:12px;font-weight:500;color:var(--text);
+  background:var(--surface2);
+  border:1.5px solid var(--line);border-radius:var(--r-sm);
+  padding:5px 28px 5px 10px;
+  appearance:none;-webkit-appearance:none;
+  cursor:pointer;outline:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%237aab90' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 9px center;
+  transition:all 180ms var(--ease);
+  min-width:130px;
+}
+.mode-select:focus,.mode-select:hover{
+  border-color:var(--brand);
+  box-shadow:0 0 0 3px rgba(16,128,80,0.09);
+}
+/* INPUT */
+.input-area{padding:10px 20px 14px;background:var(--surface);}
+.input-wrap{
+  display:flex;align-items:flex-end;gap:9px;
+  background:var(--surface2);border:1.5px solid var(--line);
+  border-radius:var(--r);padding:9px 12px;
+  transition:all 200ms var(--ease);
+  box-shadow:0 1px 4px rgba(16,128,80,0.06);
+}
+.input-wrap:focus-within{border-color:var(--brand);box-shadow:0 0 0 3px rgba(16,128,80,0.09);}
+.input-ta{
+  flex:1;background:transparent;border:none;outline:none;
+  color:var(--text);font-family:inherit;font-size:14px;
+  resize:none;min-height:22px;max-height:120px;line-height:1.5;
+}
+.input-ta::placeholder{color:var(--text3);}
+.send{
+  width:34px;height:34px;border-radius:9px;border:none;
+  background:var(--brand);color:#fff;cursor:pointer;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+  transition:all 180ms var(--ease);box-shadow:0 2px 8px rgba(16,128,80,0.28);
+}
+.send:hover{background:var(--brand-dk);transform:translateY(-1px);}
+.send:active{transform:scale(0.95);}
+.char-c{font-family:ui-monospace,monospace;font-size:10px;color:var(--text3);text-align:right;margin-top:5px;}
+
+/* FLOW inline */
+.flow-inline{margin:10px 0;overflow-x:auto;}
+.flow-legend-inline{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;}
+.leg-i{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--text3);font-family:ui-monospace,monospace;}
+.leg-dot{width:7px;height:7px;border-radius:2px;flex-shrink:0;}
+.flow-link{font-size:10.5px;color:var(--brand);cursor:pointer;margin-top:5px;display:inline-block;text-decoration:underline;}
+
+@media(max-width:600px){
+  .chat-msgs{padding:16px 14px;}
+  .sugs,.input-area{padding-left:14px;padding-right:14px;}
+  .bubble{font-size:13px;}
+}
+::-webkit-scrollbar{width:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:2px;}
+
+/* Glassmorphism: desktop only (not iOS Safari) */
+.has-blur .bubble.ai {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.has-blur .sugs {
+  background: rgba(255,255,255,0.72);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.has-blur .topbar {
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+.has-blur .input-area {
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.has-blur .typing-bub {
+  background: rgba(255,255,255,0.78);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Clear button */
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.clear-btn{
+  font-family:ui-monospace,"SF Mono",monospace;font-size:10px;font-weight:600;
+  letter-spacing:.5px;padding:5px 12px;border-radius:20px;
+  border:1.5px solid var(--line);color:var(--text3);background:transparent;
+  cursor:pointer;transition:all 180ms var(--ease);
+}
+.clear-btn:hover{border-color:var(--brand);color:var(--brand);}
+
+/* Timestamp */
+.msg-time{font-size:9.5px;color:var(--text3);font-family:ui-monospace,monospace;
+  padding:2px 4px;margin-top:4px;}
+.msg.user .msg-time{text-align:right;}
+
+/* Copy button */
+.copy-btn{
+  display:none;position:absolute;top:8px;right:10px;
+  background:var(--brand-pale);border:1px solid var(--line);
+  border-radius:6px;padding:3px 8px;font-size:10px;
+  color:var(--text3);cursor:pointer;font-family:ui-monospace,monospace;
+  transition:all 150ms;letter-spacing:.5px;
+}
+.copy-btn:hover{background:var(--brand);color:#fff;border-color:var(--brand);}
+.msg-body{position:relative;}
+.msg-body:hover .copy-btn{display:block;}
+.copy-btn.copied{background:var(--brand);color:#fff;}
+
+/* Flow diagram clickable */
+.flow-clickable{cursor:zoom-in;transition:opacity 150ms;}
+.flow-clickable:hover{opacity:0.88;}
+
+/* Send loading */
+.send.loading{background:var(--brand-mid);cursor:not-allowed;}
+.send svg{animation:spin 1s linear infinite;}
+@keyframes spin{from{transform:rotate(0deg);}to{transform:rotate(360deg);}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="logo-area">
+    <img id="lf" class="logo-full" alt="CREDICORP">
+    <div class="logo-divider"></div>
+    <span class="logo-sub">Intelligence</span>
+  </div>
+  <div class="topbar-right">
+    <button class="clear-btn" onclick="clearChat()" title="Clear conversation">&#x27F3; Clear</button>
+    <div class="status"><div class="pulse"></div>Eric &bull; Internal</div>
+  </div>
+</header>
+
+<div class="chat-wrap">
+  <div class="chat-msgs" id="chatMsgs">
+    <div class="msg">
+      <div class="avatar ai"><img id="av0" alt=""></div>
+      <div class="msg-body"><div class="bubble ai">
+        <span class="mode-badge">CREDICORP INTELLIGENCE</span>
+        <div class="layer">
+          <span class="layer-tag fact">Hello</span>
+          <div class="layer-body">My name is <strong>Eric</strong>, the CREDICORP Internal Knowledge Assistant.<br><br>I support day-to-day operational queries across all CREDICORP units — credit risk, loan operations, compliance, finance, HR, technology, and more.<br><br>May I have your name to get started?</div>
+        </div>
+        <div class="stats">
+          <div class="stat"><div class="stat-v" data-target="37" data-prefix="N" data-suffix="B+">N37B+</div><div class="stat-k">Disbursed</div></div>
+          <div class="stat"><div class="stat-v" data-target="200" data-suffix="K+">200K+</div><div class="stat-k">Beneficiaries</div></div>
+          <div class="stat"><div class="stat-v" data-target="0" data-suffix=".0%">0.0%</div><div class="stat-k">NPL rate</div></div>
+          <div class="stat"><div class="stat-v" data-target="31" data-suffix="">31</div><div class="stat-k">PFI partners</div></div>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <div class="sugs" id="sugBar">
+    <span class="sugs-lbl">Try</span>
+    <span class="sug" onclick="useSug(this)">Explain the lending process</span>
+    <span class="sug" onclick="useSug(this)">What is the NPL rate?</span>
+    <span class="sug" onclick="useSug(this)">Walk me through the credit scoring pipeline</span>
+    <span class="sug" onclick="useSug(this)">Explain the default recovery process</span>
+    <span class="sug" onclick="useSug(this)">What are the key intelligence gaps?</span>
+  </div>
+
+  </div>
+
+  <div class="input-area">
+    <div class="input-top">
+      <div class="mode-select-wrap">
+        <label class="mode-label">Query Mode</label>
+        <select class="mode-select" id="modeSelect" onchange="setModeFromSelect(this.value)">
+          <option value="factual">Factual</option>
+          <option value="analytical">Analytical</option>
+          <option value="scenario">Scenario</option>
+          <option value="compare">Compare</option>
+        </select>
+      </div>
+      <span class="char-c" id="charC">0 / 500</span>
+    </div>
+    <div class="input-wrap">
+      <textarea class="input-ta" id="inp"
+        placeholder="Ask Eric about any CREDICORP process, policy, or operational area..."
+        rows="1" onkeydown="handleKey(event)" oninput="autoR(this)"></textarea>
+      <button class="send" onclick="sendMsg()">&#8593;</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+
+// Glassmorphism feature detect - blur only on non-iOS Safari
+(function(){
+  var ua = navigator.userAgent;
+  var isIOS = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+  var isSafari = /^((?!chrome|android).)*safari/i.test(ua);
+  if (!isIOS) {
+    document.documentElement.classList.add('has-blur');
+  }
+})();
+
+</script>
+<script>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+var LOGO_FULL="data:image/png;base64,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";
+var LOGO_MARK="data:image/jpeg;base64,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";
+
+var mode='factual';var curMod='all';var busy=false;var tel=null;
+var staffName='';
+var escState=null; // null | 'collecting' | {step, data{}}
+var CREDICORP_UNITS=[
+  'Credit Risk & Underwriting','Loan Operations','Collections & Recovery',
+  'Compliance & Legal','Finance & Treasury','Internal Audit',
+  'Human Resources','Administration','Technology','Product & Credit Programs',
+  'Partnerships & Distribution','Customer Experience','Strategy & Analytics'
+];
+
+var MOD_META = {
+  financials: {icon:'&#128176;', label:'Financials', q:'Tell me about CREDICORP financials capital and revenue model'},
+  risk:       {icon:'&#9888;',   label:'Risk and Portfolio', q:'Explain CREDICORP risk management and portfolio quality'},
+  ops:        {icon:'&#9881;',   label:'Operations', q:'Describe CREDICORP operational model and structure'},
+  partners:   {icon:'&#129309;', label:'PFI Ecosystem', q:'Who are CREDICORPs participating financial institutions and what are their terms'},
+  policy:     {icon:'&#128220;', label:'Policy and Legal', q:'What is CREDICORPs legal status and governance framework'},
+  programs:   {icon:'&#127807;', label:'Thematic Programs', q:'Explain CREDICORPs thematic programs CALM SCALE and YouthCred'},
+  impact:     {icon:'&#128202;', label:'Impact and Demographics', q:'What is CREDICORPs impact and beneficiary demographics'},
+  tech:       {icon:'&#128187;', label:'Technology Stack', q:'Describe CREDICORPs technology infrastructure and NIN scoring system'}
+};
+
+
+var MOD_KB = {
+  financials:'financials', risk:'risk', ops:'risk',
+  partners:'partners', policy:'legal', programs:'calm',
+  impact:'impact', tech:'tech'
+};
+
+var CARDS = [
+  {id:'financials',icon:'&#128176;',title:'Financial Architecture',sub:'Capitalization &bull; Revenue &bull; Sustainability',body:'N100B Consumer Credit Fund. Wholesale DFI model with break-even sustainability. No audited financials in public domain.',tags:['N100B Fund','Break-even','Sovereign subsidy'],gaps:['No P&L public'],cov:55},
+  {id:'risk',icon:'&#9888;&#65039;',title:'Risk & Portfolio Quality',sub:'NPLs &bull; Underwriting &bull; Consequence framework',body:'0.0% NPL (point-in-time). IPPIS-backed civil servant deductions. NIN-linked consequence framework. Risk-sharing with PFIs.',tags:['0% NPL','IPPIS deductions','KYC: NIN/BVN'],gaps:['Risk model proprietary'],cov:62},
+  {id:'policy',icon:'&#128220;',title:'Legal & Governance',sub:'CAMA status &bull; HB.2507 &bull; Board',body:'CAMA-incorporated, not statutory. HB.2507 at 2nd reading (Oct 2025). Board inaugurated Feb 2026 with cross-agency representation.',tags:['CAMA Status','FCCPC oversight','NDPA 2023'],gaps:['HB.2507 Pending'],cov:78},
+  {id:'partners',icon:'&#129309;',title:'PFI Ecosystem',sub:'Partners &bull; Product terms &bull; Eligibility',body:'31 PFIs across commercial banks, MFIs, fintechs. Civil servant rates fixed at 3.8-3.95% flat monthly.',tags:['31 PFIs','3.8-3.95% flat','Credit Direct'],gaps:[],cov:71},
+  {id:'programs',icon:'&#127807;',title:'Thematic Programs',sub:'C.A.L.M. &bull; S.C.A.L.E. &bull; G.R.E.E.N &bull; YouthCred',body:'5 active programs targeting energy transition, local manufacturing, youth, women, and green economy.',tags:['C.A.L.M.','S.C.A.L.E.','YouthCred','N20B Mobility'],gaps:[],cov:83},
+  {id:'impact',icon:'&#128202;',title:'Impact & Demographics',sub:'Beneficiaries &bull; Gender &bull; First-timers',body:'1.6M applications processed. 200K+ active. 50% first-time credit users. 49% female. 45% youth (18-35).',tags:['50% first-timers','49% female','45% youth'],gaps:['Geographic data absent'],cov:68},
+  {id:'tech',icon:'&#128187;',title:'Technology Stack',sub:'NIN bureau &bull; AI tools &bull; IPPIS',body:'100% paperless. AI-native (MS Copilot mandatory). NIN-linked national credit bureau in development. Score: 300-850.',tags:['NIN bureau','300-850 score','IPPIS linked'],gaps:['Vendor names NDA'],cov:58},
+  {id:'macro',icon:'&#127758;',title:'Macro & Policy Context',sub:'Renewed Hope &bull; $1T economy &bull; Credit gap',body:'N183T estimated credit gap. Target: 50% of economically active population by 2030. Aligned with Tinubu Renewed Hope agenda.',tags:['N183T gap','50% target','2030 horizon'],gaps:[],cov:74}
+];
+
+var DETAILS = {
+  financials:{title:'Financial Architecture',secs:[
+    {lbl:'Key Metrics',rows:[
+      {l:'Annual Budget (2025)',v:'N100 billion',c:'good'},{l:'Total Disbursed (Feb 2026)',v:'>N37 billion',c:'good'},
+      {l:'NPL Rate',v:'0.0%',c:'good'},{l:'Mobility Credit Fund',v:'N20 billion',c:''},
+      {l:'C.A.L.M. Seed',v:'N2.5 billion',c:''},{l:'Audited Financials',v:'Not public',c:'bad'}
+    ]},
+    {lbl:'Confidence',rows:[
+      {l:'Disbursement data',v:'Self-disclosure only',c:'warn'},{l:'Sustainability model',v:'Inferred -- no P&L',c:'bad'},{l:'Fee structure',v:'Not disclosed',c:'bad'}
+    ]}
+  ]},
+  risk:{title:'Risk & Portfolio',secs:[
+    {lbl:'Portfolio Metrics',rows:[
+      {l:'NPL Rate',v:'0.0% (point-in-time)',c:'good'},{l:'Portfolio Size',v:'>N37B',c:'good'},
+      {l:'Primary Risk Control',v:'IPPIS payroll deductions',c:'good'},{l:'KYC',v:'NIN + BVN',c:'good'},
+      {l:'Scoring Range',v:'300-850',c:''},{l:'Risk-sharing formula',v:'Proprietary',c:'bad'}
+    ]},
+    {lbl:'Risk Flags',rows:[
+      {l:'Portfolio bias',v:'Civil servant skewed',c:'warn'},{l:'NIN gap (lowest quintile)',v:'Only 47% coverage',c:'bad'},{l:'Consequence framework',v:'Not legally enacted',c:'warn'}
+    ]}
+  ]},
+  policy:{title:'Legal & Governance',secs:[
+    {lbl:'Legal Status',rows:[
+      {l:'Current basis',v:'CAMA (private company)',c:'warn'},{l:'Statutory bill',v:'HB.2507 -- 2nd reading Oct 2025',c:'warn'},
+      {l:'Shareholder',v:'Ministry of Finance Inc.',c:''},{l:'Regulator',v:'CBN (DFI) + FCCPC',c:''},
+      {l:'Data regime',v:'NDPA 2023 + NDPR',c:'good'}
+    ]},
+    {lbl:'Board Composition',rows:[
+      {l:'Chairman',v:'Otunba Aderemi Abdul',c:''},{l:'MD/CEO',v:'Engr. Uzoma Nwagba',c:''},
+      {l:'ED Operations',v:'Olanike Kolawole',c:''},{l:'ED Credit',v:'Aisha Abdullahi',c:''},
+      {l:'Ex-Officio',v:'MoFI, NIMC, FCCPC, FMITI, MoF',c:''}
+    ]}
+  ]},
+  partners:{title:'PFI Ecosystem',secs:[
+    {lbl:'PFI Terms',rows:[
+      {l:'Credit Direct (FCMB)',v:'3.8-3.95% flat; up to N5M; 36mo',c:''},{l:'Ecobank Nigeria',v:'24hr disburse; up to 48mo',c:''},
+      {l:'Optimus Bank',v:'Renewable energy; 24mo; 48hr',c:''},{l:'Autochek/VFD MFB',v:'Mobility; 6-36mo',c:''},
+      {l:'Abbey Mortgage',v:'Housing + school fees',c:''},{l:'Wema Bank',v:'Solar; up to 12mo',c:''}
+    ]},
+    {lbl:'Eligibility',rows:[
+      {l:'CAC Registration',v:'Required',c:'good'},{l:'Tax Clearance (3yr)',v:'Required',c:'good'},
+      {l:'Audited Accounts (3yr)',v:'Required',c:'good'},{l:'PENCOM/NSITF/ITF',v:'Required',c:'good'},{l:'Insolvency affidavit',v:'Required',c:'good'}
+    ]}
+  ]},
+  programs:{title:'Thematic Programs',secs:[
+    {lbl:'Active Programs',rows:[
+      {l:'C.A.L.M.',v:'CNG + Solar; N2.5B seed',c:'good'},{l:'S.C.A.L.E.',v:'Local manufacturing; 1M target',c:''},
+      {l:'G.R.E.E.N',v:'Green dashboard; live',c:'good'},{l:'YouthCred',v:'NYSC/Youth; 400K target',c:''},
+      {l:'N20B Mobility Fund',v:'NADDC partnership; CNG + EVs',c:'good'},{l:'10,000 Women in Mobility',v:'All 36 states + FCT',c:'good'}
+    ]},
+    {lbl:'C.A.L.M. Metrics',rows:[
+      {l:'CNG payback period',v:'4-6 months',c:'good'},{l:'Solar cost reduction',v:'Up to 90%',c:'good'},
+      {l:'Solar monthly payment',v:'From N20,000/mo',c:''},{l:'Interest rates',v:'15-20% p.a.',c:''}
+    ]}
+  ]},
+  impact:{title:'Impact & Demographics',secs:[
+    {lbl:'Beneficiary Stats',rows:[
+      {l:'Applications processed',v:'1.6M+ (civil service)',c:'good'},{l:'Active beneficiaries',v:'200,000+',c:'good'},
+      {l:'First-time credit users',v:'50% of beneficiaries',c:'good'},{l:'Female beneficiaries',v:'49%',c:'good'},{l:'Youth (18-35)',v:'45%',c:'good'}
+    ]},
+    {lbl:'Operations',rows:[
+      {l:'Team size',v:'25 professionals',c:''},{l:'Female workforce',v:'56%',c:'good'},
+      {l:'Operations model',v:'100% digital/paperless',c:'good'},{l:'Geographic data',v:'Not published',c:'bad'}
+    ]}
+  ]},
+  tech:{title:'Technology Stack',secs:[
+    {lbl:'Core Systems',rows:[
+      {l:'Credit bureau anchor',v:'NIN (NIMC integration)',c:'good'},{l:'Scoring range',v:'300-850',c:''},
+      {l:'Payroll integration',v:'IPPIS (federal civil servants)',c:'good'},{l:'Workflow',v:'100% digital, paperless',c:'good'},
+      {l:'AI tools (mandatory)',v:'MS Copilot, ChatGPT',c:'good'},{l:'Data law compliance',v:'NDPA 2023 + GDPR-aligned',c:'good'}
+    ]},
+    {lbl:'Known Gaps',rows:[
+      {l:'Core vendors',v:'Not publicly named',c:'bad'},{l:'Scoring algorithm',v:'Proprietary',c:'bad'},{l:'Cybersecurity audit',v:'Not published',c:'warn'}
+    ]}
+  ]},
+  macro:{title:'Macro & Policy Context',secs:[
+    {lbl:'Strategic Targets',rows:[
+      {l:'Credit gap estimate',v:'N183 trillion',c:''},{l:'Inclusion target',v:'50% economically active by 2030',c:''},
+      {l:'GDP aspiration',v:'$1 trillion economy (2030)',c:''},{l:'Policy alignment',v:'Renewed Hope agenda',c:''}
+    ]},
+    {lbl:'Macro Risks',rows:[
+      {l:'Inflation exposure',v:'High -- CBN rate hikes',c:'warn'},{l:'Naira depreciation',v:'Erodes purchasing power',c:'warn'},
+      {l:'Fuel subsidy removal',v:'C.A.L.M. directly responds',c:'good'},{l:'Political continuity',v:'Tied to Tinubu administration',c:'warn'}
+    ]}
+  ]}
+};
+
+
+
+// Off-topic keywords
+var OFF_TOPIC_PATTERNS = ['joke','tell me a story','weather','football',
+  'sport','music','movie','song','who is the president','what time is it',
+  'how are you','what are you','are you human','are you an ai','calculate',
+  'recipe','cook','love','relationship'];
+
+function isSocial(q) {
+  var ql = q.trim().toLowerCase();
+  var social = ['how are you','how are u','how r you','what are you','who are you',
+    'are you a bot','are you ai','are you human','are you real','what can you do',
+    'what do you do','nice to meet','good to meet','pleased to meet','thank you',
+    'thanks','thank u','ok thanks','great thanks','alright thank'];
+  for (var i=0; i<social.length; i++) {
+    if (ql.indexOf(social[i]) > -1) return true;
+  }
+  return false;
+}
+
+function isOffTopic(q) {
+  var ql = q.toLowerCase();
+  // Must not contain any CREDICORP-related keyword
+  var credicorpTerms = ['credit','loan','pfi','npl','credicorp','eligib',
+    'interest','rate','ippis','nin','apply','fund','risk','legal','calm',
+    'scale','youth','women','green','capital','disburse','repay','default',
+    'consequence','gap','financ','partner','bank','mandate','scoring'];
+  for (var i=0; i<credicorpTerms.length; i++) {
+    if (ql.indexOf(credicorpTerms[i])>-1) return false;
+  }
+  for (var j=0; j<OFF_TOPIC_PATTERNS.length; j++) {
+    if (ql.indexOf(OFF_TOPIC_PATTERNS[j])>-1) return true;
+  }
+  // Very short non-question inputs with no CREDICORP context
+  return false;
+}
+
+function isGreeting(q) {
+  var ql = q.trim().toLowerCase();
+  var greetings = ['hello','hi','hey','good morning','good afternoon',
+    'good evening','howdy','greetings','what is up','whats up','sup'];
+  for (var i=0; i<greetings.length; i++) {
+    if (ql.indexOf(greetings[i])===0 || ql===greetings[i]) return true;
+  }
+  return false;
+}
+
+function appendAI(txt) {
+  var msgs = document.getElementById('chatMsgs');
+
+  // Handle escalation state -- MUST be first, step can be 0 so check !== null
+  if (escState !== null && typeof escState === 'object' && 'step' in escState) {
+    handleEscalation(txt, msgs);
+    return;
+  }
+
+  // Handle greeting -- if no name yet, ask for it
+  if (isGreeting(txt) && !staffName) {
+    appendAIBubble(
+      '<strong>Hello! My name is Eric</strong>, the CREDICORP Internal Knowledge Assistant.<br><br>' +
+      'I am here to support your day-to-day operational queries across all CREDICORP units -- ' +
+      'from credit risk and loan operations to compliance, HR, and technology.<br><br>' +
+      'May I have your name and unit, please?',
+      msgs
+    );
+    rotateSugs(txt);
+    return;
+  }
+
+  // Social responses -- how are you, what are you, etc.
+  if (isSocial(txt)) {
+    var sName = staffName ? staffName + ', I' : 'I';
+    appendAIBubble(
+      sName + ' am doing well, thank you for asking! ' +
+      'I am here and ready to assist you with any CREDICORP process or operational query. What do you need help with today?',
+      msgs
+    );
+    rotateSugs(txt);
+    return;
+  }
+
+  // Capture name from "I am [name]" or "My name is [name]" -- only when NOT in escalation
+  if (!staffName && !escState) {
+    var ql = txt.toLowerCase().trim();
+    var nameMatch = ql.match(/^(?:i am|my name is|this is|im|i'm)\s+([a-z]+)/);
+    if (nameMatch) {
+      staffName = nameMatch[1].charAt(0).toUpperCase() + nameMatch[1].slice(1);
+      updateUserAvatar();
+      appendAIBubble(
+        'Thank you, <strong>' + staffName + '</strong>. How can I assist you today? ' +
+        'You can ask me about CREDICORP processes, programs, risk, financials, legal status, or any operational area.',
+        msgs
+      );
+      rotateSugs(txt);
+      return;
+    }
+  }
+
+  // Handle off-topic
+  if (isOffTopic(txt)) {
+    var opener = txt.length < 30 ? 'Got it. ' : '';
+    appendAIBubble(
+      opener + (staffName ? staffName + ', I' : 'I') +
+      ' am here specifically to assist with CREDICORP operational processes and institutional knowledge. ' +
+      'Kindly let me know the area or process you need help with -- ' +
+      'credit risk, loan operations, compliance, HR, programs, or any other unit.',
+      msgs
+    );
+    rotateSugs(txt);
+    return;
+  }
+
+  // Normal KB routing
+  var r = findResp(txt);
+
+  if (r === '__ESCALATE__') {
+    startEscalation(txt, msgs);
+    return;
+  }
+
+  var bubbleHtml = buildBubble(r);
+  var d = document.createElement('div');
+  d.className = 'msg';
+  var bubble = document.createElement('div');
+  bubble.className = 'bubble ai';
+  var msgBody = document.createElement('div');
+  msgBody.className = 'msg-body';
+  msgBody.appendChild(bubble);
+  var copyBtn2 = makeCopyBtn(bubble);
+  msgBody.appendChild(copyBtn2);
+  var ts2 = document.createElement('div');
+  ts2.className = 'msg-time';
+  ts2.textContent = makeTimestamp();
+  var av2 = document.createElement('div');
+  av2.className = 'avatar ai';
+  var img2 = document.createElement('img');
+  img2.src = LOGO_MARK;
+  img2.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+  img2.alt = 'C';
+  av2.appendChild(img2);
+  d.appendChild(av2);
+  d.appendChild(msgBody);
+  msgs.appendChild(d);
+  msgs.appendChild(ts2);
+  msgs.scrollTop = msgs.scrollHeight;
+  typewriterStream(bubble, bubbleHtml, function() {
+    makeFlowClickable(bubble);
+    rotateSugs(txt);
+  });
+}
+
+function appendAIBubble(html, msgs, onDone) {
+  if (!msgs) msgs = document.getElementById('chatMsgs');
+  var d = document.createElement('div');
+  d.className = 'msg';
+  var bubble = document.createElement('div');
+  bubble.className = 'bubble ai';
+  bubble.style.cssText = 'font-size:13.5px;line-height:1.72';
+  var msgBody = document.createElement('div');
+  msgBody.className = 'msg-body';
+  msgBody.appendChild(bubble);
+  // Copy button
+  var copyBtn = makeCopyBtn(bubble);
+  msgBody.appendChild(copyBtn);
+  // Timestamp
+  var ts = document.createElement('div');
+  ts.className = 'msg-time';
+  ts.textContent = makeTimestamp();
+  var avatar = document.createElement('div');
+  avatar.className = 'avatar ai';
+  var img = document.createElement('img');
+  img.src = LOGO_MARK;
+  img.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:50%';
+  img.alt = 'C';
+  avatar.appendChild(img);
+  d.appendChild(avatar);
+  d.appendChild(msgBody);
+  msgs.appendChild(d);
+  msgs.appendChild(ts);
+  msgs.scrollTop = msgs.scrollHeight;
+  // Stream text
+  typewriterStream(bubble, html, function() {
+    makeFlowClickable(bubble);
+    if (onDone) onDone();
+  });
+}
+
+function updateUserAvatar() {
+  document.querySelectorAll('.avatar.user').forEach(function(av) {
+    if (staffName) {
+      av.textContent = staffName.substring(0,2).toUpperCase();
+    }
+  });
+}
+
+// -- ESCALATION FLOW --
+var ESC_STEPS = ['name','unit','email','position','phone'];
+var ESC_PROMPTS = {
+  name:     'Please provide your <strong>Full Name</strong>.',
+  unit:     'Thank you. Please confirm your <strong>CREDICORP Unit</strong> (e.g. Credit Risk, Loan Operations, Compliance, HR, Finance, Technology, etc.).',
+  email:    'Please provide your <strong>Official Email Address</strong>.',
+  position: 'Please provide your <strong>Position / Title</strong>.',
+  phone:    'Finally, your <strong>Phone Number</strong> (optional -- you may type "skip" to proceed).'
+};
+
+function genRef() {
+  var y = new Date().getFullYear();
+  var n = Math.floor(1000 + Math.random()*9000);
+  return 'REF-CRED-' + y + '-' + n;
+}
+
+function startEscalation(originalQuery, msgs) {
+  var ref = genRef();
+  escState = { step: 0, data: { query: originalQuery, ref: ref } };
+  var intro = staffName ? staffName + ', I am sorry' : 'I am sorry';
+  var msg = intro + ', this information is not currently in the CREDICORP process documentation.<br><br>'
+    + 'I will connect you with the appropriate Unit Lead. To do so, I will need a few details.<br><br>'
+    + '<span style="font-family:ui-monospace,monospace;font-size:10px;color:var(--text3);letter-spacing:1px">TICKET ' + ref + '</span><br><br>'
+    + ESC_PROMPTS['name'];
+  appendAIBubble(msg, msgs);
+}
+
+function handleEscalation(txt, msgs) {
+  var step = ESC_STEPS[escState.step];
+  if (txt.trim().toLowerCase() === 'skip' && step === 'phone') {
+    escState.data[step] = 'Not provided';
+  } else {
+    // For name step: strip phrasing like "my name is", "i am" etc.
+    var rawVal = txt.trim();
+    if (step === 'name') {
+      var stripped = rawVal.toLowerCase()
+        .replace(/^(my name is|i am|this is|im|i'm)\s+/,'')
+        .trim();
+      rawVal = stripped ? stripped.charAt(0).toUpperCase() + stripped.slice(1) : rawVal;
+    }
+    escState.data[step] = rawVal;
+    // Save first name to staffName if not already known
+    if (step === 'name' && !staffName) {
+      staffName = rawVal.split(' ')[0];
+      staffName = staffName.charAt(0).toUpperCase() + staffName.slice(1);
+      updateUserAvatar();
+    }
+  }
+  escState.step++;
+
+  if (escState.step < ESC_STEPS.length) {
+    appendAIBubble(ESC_PROMPTS[ESC_STEPS[escState.step]], msgs);
+  } else {
+    // All details collected -- confirm
+    var d = escState.data;
+    var name = d.name || staffName || 'Staff Member';
+    var refNum = escState.data.ref || genRef();
+    var refNum = (escState && escState.data && escState.data.ref) ? escState.data.ref : genRef();
+    appendAIBubble(
+      'Thank you, <strong>' + name + '</strong>. Your request has been logged and forwarded to the appropriate Unit Lead.<br><br>'
+      + '<span style="font-family:ui-monospace,monospace;font-size:10px;background:var(--brand-pale);padding:3px 8px;border-radius:4px;color:var(--brand);display:inline-block;margin-bottom:8px">REFERENCE: ' + refNum + '</span><br><br>'
+      + '<span style="font-family:ui-monospace,monospace;font-size:10px;background:var(--brand-pale);padding:3px 8px;border-radius:4px;color:var(--brand)">REFERENCE: ' + refNum + '</span><br><br>' +
+      '<strong>Summary:</strong><br>' +
+      'Name: ' + (d.name || staffName) + '<br>' +
+      'Unit: ' + (d.unit || 'Not specified') + '<br>' +
+      'Email: ' + (d.email || 'Not provided') + '<br>' +
+      'Position: ' + (d.position || 'Not provided') + '<br>' +
+      'Phone: ' + (d.phone || 'Not provided') + '<br><br>' +
+      'You will be contacted shortly. Is there anything else I can help you with?',
+      msgs
+    );
+    escState = null; // reset escalation state
+  }
+}
+function rotateSugs(last) {
+  var pool=['What is CREDICORPs legal risk?','Explain IPPIS integration','SCALE manufacturer partners','YouthCred scheme details','Informal sector exclusion risk','Capital deployment trajectory','PFI eligibility requirements','What is the consequence framework?','Board composition details','NIN coverage gap analysis','Compare CREDICORP to NIRSAL','CALM solar track details','What documents do I need?','Explain the PFI onboarding flow','How does capital reach borrowers?'];
+  var bar=document.getElementById('sugBar');
+  if(!bar)return;
+  bar.querySelectorAll('.sug').forEach(function(s){s.remove();});
+  var q6=last.substring(0,6).toLowerCase();
+  pool.filter(function(p){return p.toLowerCase().indexOf(q6)<0;}).sort(function(){return Math.random()-0.5;}).slice(0,4).forEach(function(s){
+    var el=document.createElement('span');el.className='sug';el.textContent=s;
+    el.onclick=function(){useSug(el);};bar.appendChild(el);
+  });
+}
+
+// -- STATE --
+var mode = 'factual';
+var curMod = 'all';
+var busy = false;
+var tel = null;
+
+// -- VIEWS --
+function switchView(e, v) {
+  document.querySelectorAll('.view').forEach(function(x){x.classList.remove('active');});
+  document.querySelectorAll('.nav-btn').forEach(function(x){x.classList.remove('active');});
+  document.getElementById('view-'+v).classList.add('active');
+  if (e) e.currentTarget.classList.add('active');
+  if (v === 'process') renderFlow('lending');
+}
+
+// -- MODULE SELECTION (functional) --
+var MOD_META = {
+  financials: {icon:'&#128176;', label:'Financials', q:'Tell me about CREDICORP financials capital and revenue model'},
+  risk:       {icon:'&#9888;',   label:'Risk and Portfolio', q:'Explain CREDICORP risk management and portfolio quality'},
+  ops:        {icon:'&#9881;',   label:'Operations', q:'Describe CREDICORP operational model and structure'},
+  partners:   {icon:'&#129309;', label:'PFI Ecosystem', q:'Who are CREDICORPs participating financial institutions and what are their terms'},
+  policy:     {icon:'&#128220;', label:'Policy and Legal', q:'What is CREDICORPs legal status and governance framework'},
+  programs:   {icon:'&#127807;', label:'Thematic Programs', q:'Explain CREDICORPs thematic programs CALM SCALE and YouthCred'},
+  impact:     {icon:'&#128202;', label:'Impact and Demographics', q:'What is CREDICORPs impact and beneficiary demographics'},
+  tech:       {icon:'&#128187;', label:'Technology Stack', q:'Describe CREDICORPs technology infrastructure and NIN scoring system'}
+};
+
+function selectMod(el) {
+  document.querySelectorAll('.sb-item[data-module]').forEach(function(m){m.classList.remove('active');});
+  el.classList.add('active');
+  var mod = el.dataset.module;
+  curMod = mod;
+  var meta = MOD_META[mod];
+  if (meta) {
+    document.getElementById('ctxTxt').textContent = 'Module filter: ' + meta.label + ' -- responses focused on this domain';
+    document.getElementById('ctxBar').classList.add('show');
+    switchView(null, 'chat');
+    document.querySelectorAll('.nav-btn').forEach(function(b,i){if(i===0)b.classList.add('active');else b.classList.remove('active');});
+    setTimeout(function(){ document.getElementById('inp').value = meta.q; sendMsg(); }, 300);
+  }
+}
+
+function clearCtx() {
+  curMod = 'all';
+  document.getElementById('ctxBar').classList.remove('show');
+  document.querySelectorAll('.sb-item[data-module]').forEach(function(m){m.classList.remove('active');});
+}
+
+// -- QUERY MODE (functional) --
+function setQMode(el, m) {
+  document.querySelectorAll('[id^="qm-"]').forEach(function(x){x.classList.remove('active');});
+  el.classList.add('active');
+  setMode(m);
+  var msgs = document.getElementById('chatMsgs');
+  var div = document.createElement('div');
+  div.style.cssText = 'text-align:center;font-size:10px;color:var(--text3);padding:4px 0;font-family:ui-monospace,monospace;letter-spacing:1px;';
+  div.textContent = '-- mode: ' + m + ' --';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function setMode(m) {
+  mode = m;
+  var sel = document.getElementById('modeSelect');
+  if (sel) sel.value = m;
+}
+function setModeFromSelect(m) {
+  setMode(m);
+  // Show mode change divider in chat
+  var msgs = document.getElementById('chatMsgs');
+  if (!msgs) return;
+  var div = document.createElement('div');
+  div.style.cssText = 'text-align:center;font-size:9px;color:var(--text3);padding:3px 0 1px;font-family:ui-monospace,monospace;letter-spacing:1.5px;text-transform:uppercase;';
+  div.textContent = '-- ' + m + ' mode --';
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+// -- CHAT --
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+}
+function autoR(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.min(ta.scrollHeight,100)+'px';
+  document.getElementById('charC').textContent = ta.value.length + ' / 500';
+}
+function useSug(el) {
+  document.getElementById('inp').value = el.textContent;
+  sendMsg();
+}
+function sendMsg() {
+  var inp = document.getElementById('inp');
+  var txt = inp.value.trim();
+  if (!txt || busy) return;
+  inp.value = ''; inp.style.height = 'auto';
+  document.getElementById('charC').textContent = '0 / 500';
+  appendUser(txt);
+  busy = true;
+  setSendLoading(true);
+  showTyping();
+  setTimeout(function(){ removeTyping(); appendAI(txt); busy = false; setSendLoading(false); }, 800 + Math.random()*500);
+}
+function appendUser(txt) {
+  var msgs = document.getElementById('chatMsgs');
+  var d = document.createElement('div');
+  d.className = 'msg user';
+  d.innerHTML = '<div class="avatar user">' + (staffName ? staffName.substring(0,2).toUpperCase() : 'YOU') + '</div><div class="msg-body"><div class="bubble user">'+esc(txt)+'</div></div>';
+  msgs.appendChild(d);
+  var ts = document.createElement('div');
+  ts.className = 'msg-time';
+  ts.textContent = makeTimestamp();
+  msgs.appendChild(ts);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function showTyping() {
+  var msgs = document.getElementById('chatMsgs');
+  tel = document.createElement('div');
+  tel.className = 'typing-wrap';
+  tel.innerHTML = '<div class="avatar ai"><img src="" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="C"></div><div class="typing-bub"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>';
+  tel.querySelector('img').src = LOGO_MARK;
+  msgs.appendChild(tel);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+function removeTyping() { if (tel) { tel.remove(); tel = null; } }
+function esc(s) { return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// -- KB --
+var KB = {
+  'revenue': {
+    fact: 'CREDICORP operates as a <strong>wholesale risk aggregator</strong>, not a direct retail lender. Revenue has three components:<ol style="margin:8px 0 4px;padding-left:18px"><li style="margin-bottom:5px"><strong>Wholesale liquidity lines</strong> to PFIs at subsidized cost-of-capital;</li><li style="margin-bottom:5px"><strong>Credit guarantee fees</strong> charged to PFIs for risk coverage;</li><li style="margin-bottom:5px"><strong>Implicit sovereign subsidy</strong> -- the FG absorbs the cost of capital from the N100B Consumer Credit Fund.</li></ol>',
+    insight: 'This is a <strong>developmental, non-profit-maximizing model</strong>. The structural risk is <strong>fiscal dependency</strong> -- if annual appropriations are interrupted, the entire liquidity pipeline collapses. There is no evidence of bond market access or multilateral funding to buffer this.',
+    gap: 'Fee schedule, internal spread margins, and guarantee pricing are <strong>not publicly disclosed</strong>. No P&L has been published. True cost-recovery ratio cannot be independently verified.',
+    conf:62, ccls:'conf-mid'
+  },
+  'npl': {
+    fact: 'CREDICORP reports a <strong>0.0% Non-Performing Loan rate</strong> as of early 2026, covering over N37B disbursed to 200,000+ beneficiaries across 31 PFIs.',
+    insight: 'The 0% NPL carries structural caveats: (1) <strong>Portfolio composition bias</strong> -- initial rollout was exclusively federal civil servants with IPPIS automatic salary deductions. (2) <strong>Temporal immaturity</strong> -- NPLs typically surface 12-24 months post-disbursement. (3) <strong>No stress testing</strong>. Benchmark DFI NPLs of 5-12% should be expected as scope widens.',
+    gap: 'NPL data is institutional disclosure only -- no third-party audited verification. Loan-level performance breakdown by PFI, sector, or borrower type not published.',
+    conf:75, ccls:'conf-hi'
+  },
+  'nin': {
+    fact: 'CREDICORP is building a <strong>centralized National Credit Bureau</strong> anchored to the NIN. All PFIs must report repayment data. The scoring algorithm produces a <strong>three-digit score (300-850)</strong>. IPPIS integration enables automated payroll deductions as primary risk control for public sector workers.',
+    insight: 'The NIN-first architecture is technically sound for the formal sector but carries a <strong>structural exclusion risk</strong>: EFInA data shows only 47% of Nigerians in the lowest income quintile possess a NIN vs 76% in the highest. Since 65% of Nigerian employment is informal, this infrastructure may inadvertently entrench financial exclusion.',
+    gap: 'Specific NIN bureau vendors, scoring algorithm weights, and credit bureau integration partners have not been publicly named.',
+    conf:68, ccls:'conf-mid',
+    flowId:'scoring'
+  },
+  'gap': {
+    fact: 'The knowledge base identifies <strong>7 confirmed intelligence gaps</strong> spanning financial, legal, technology, and impact domains. Two are CRITICAL, three MODERATE, two LOW.',
+    insight: 'The two most analytically significant gaps: (1) <strong>Absence of audited financials</strong> -- all performance data is institutional self-disclosure. (2) <strong>Proprietary risk model</strong> -- guarantee coverage formula and stress-test results not public, making tail-risk assessment impossible.',
+    gap: 'Gaps concentrate in the most analytically material areas -- financials, risk, and legal formalization. The public intelligence picture appears intentionally curated around impact metrics rather than institutional performance metrics.',
+    conf:90, ccls:'conf-hi'
+  },
+  'calm': {
+    fact: '<strong>C.A.L.M.</strong>: N2.5B seed capital with MoFI and Pi-CNG. CNG conversions target 60-80% fuel cost reduction. Solar Home Systems target 90% power cost reduction. Loans at 15-20% p.a. Solar repayments from N20,000 per month.<br><br><strong>S.C.A.L.E.</strong>: Nigeria-First demand driver targeting 1 million consumers for local products by 2026. Single-digit rates. Partners: NADDC, Innoson, Simba TVS, Nord, CIG, Jets.',
+    insight: 'C.A.L.M. is an <strong>energy transition and cost-of-living relief instrument</strong> responding directly to fuel subsidy removal. S.C.A.L.E. functions as an <strong>industrial policy mechanism</strong>. The 1M consumer target by 2026 implies a 5x scale-up from the current 200K base -- highly ambitious.',
+    gap: 'Uptake rates per initiative, sector-level disbursement within S.C.A.L.E., and manufacturer offtake data not published.',
+    conf:80, ccls:'conf-hi'
+  },
+  'legal': {
+    fact: 'CREDICORP is incorporated as a <strong>private limited company under CAMA</strong> with MoFI as sole shareholder. HB.2507 reached second reading in October 2025. Board inaugurated February 2026. Chairman: Otunba Aderemi Abdul. MD/CEO: Engr. Uzoma Nwagba.',
+    insight: 'The CAMA structure creates three material risks: (1) <strong>Enforcement authority gap</strong> -- cannot independently enforce credit standards or consequence framework. (2) <strong>Regulatory ambiguity</strong> -- oversight fragmented between CBN, MoFI, and FCCPC. (3) <strong>Funding formalization</strong> -- annual budget dependency is a structural vulnerability.',
+    gap: 'HB.2507 committee stage timeline and expected presidential assent date are not publicly available.',
+    conf:85, ccls:'conf-hi'
+  },
+  'financials': {
+    fact: 'Primary capital source is the <strong>N100 billion Consumer Credit Fund</strong> under the 2025 Appropriation Act. As of February 2026 over <strong>N37 billion</strong> has been deployed. A N20B Mobility Credit Fund and N2.5B C.A.L.M. seed capital are also operational.',
+    insight: 'The capital structure is entirely <strong>sovereign-funded and budget-cycle dependent</strong>. No evidence of bond market access, multilateral debt, or revolving commercial structures. This makes CREDICORPs operational continuity sensitive to annual fiscal decisions.',
+    gap: 'Internal cost of capital for FG injections, guarantee pool allocation per PFI, and NSIA participation timeline not disclosed.',
+    conf:70, ccls:'conf-mid',
+    flowId:'capital'
+  },
+  'risk': {
+    fact: 'Risk mitigated through: <strong>IPPIS payroll deductions</strong> (civil servants), <strong>NIN/BVN KYC</strong>, <strong>PFI risk-sharing</strong> (CREDICORP assumes a portion of default risk), and a <strong>consequence framework</strong> (passport and licence restrictions for defaults). NPL reported at 0.0% as of early 2026.',
+    insight: 'The IPPIS mechanism is extremely effective for civil servants but represents a <strong>ceiling, not a model</strong> -- it cannot be replicated in the informal sector. The consequence framework is the most publicised deterrent but legally the weakest -- it cannot be enforced under CAMA.',
+    gap: 'Precise risk-sharing percentages, guarantee coverage limits per asset class, and private sector underwriting models remain proprietary.',
+    conf:72, ccls:'conf-mid',
+    flowId:'default'
+  },
+  'partners': {
+    fact: 'CREDICORP works with <strong>31 PFIs</strong> including Credit Direct (FCMB Group), Ecobank Nigeria, Wema Bank, Optimus Bank, Autochek/VFD MFB, and Abbey Mortgage Bank. Civil servant rates fixed at <strong>3.8-3.95% flat monthly</strong>. Eligibility requires CAC registration, 3yr tax clearance, PENCOM compliance, 3yr audited financials, and an insolvency-free affidavit.',
+    insight: '<strong>PFI capacity heterogeneity</strong> is a risk -- smaller MFIs and fintechs may have weaker underwriting than tier-1 banks, creating risk pockets not visible in aggregate NPL figures.',
+    gap: 'Individual PFI-level performance data, guarantee utilization rates per institution, and arrears aging within PFI portfolios are not publicly available.',
+    conf:72, ccls:'conf-mid',
+    flowId:'pfi'
+  },
+  'impact': {
+    fact: 'CREDICORP has processed <strong>1.6M+ applications</strong> from federal civil servants. Active beneficiaries: 200,000+. <strong>50% are first-time formal credit users.</strong> Demographics: 49% female, 45% youth (18-35). Internal team: 25 professionals, 56% female, median age 34.',
+    insight: 'The demographic profile is <strong>notably progressive</strong> for a government DFI. However, maintaining these ratios as CREDICORP expands into informal workers will require deliberate targeting -- informal sector demographics skew more male and rural.',
+    gap: 'Geographic distribution by state, urban/rural breakdown, and longitudinal data on credit score improvements for first-time borrowers not published.',
+    conf:65, ccls:'conf-mid'
+  },
+  'tech': {
+    fact: 'CREDICORP is 100% digital and paperless. AI tools including <strong>Microsoft Copilot and ChatGPT are mandatory</strong> for all staff. NIN-linked credit bureau in development. Score range: 300-850. IPPIS integration for public sector. Compliant with NDPA 2023 and NDPR.',
+    insight: 'The AI-native lean-staff model (25 people managing N37B+ in credit) is a genuinely impressive efficiency achievement. However, <strong>concentration risk is high</strong> -- system failure or cybersecurity breach could halt operations with minimal redundancy.',
+    gap: 'Core technology vendors, scoring algorithm details, and cybersecurity audit results not publicly disclosed.',
+    conf:58, ccls:'conf-mid'
+  },
+
+  'application': {
+    fact: 'To access CREDICORP credit:<ol style="margin:8px 0 4px;padding-left:18px"><li style="margin-bottom:5px">Visit <strong>credicorp.ng</strong> and explore credit options.</li><li style="margin-bottom:5px">Select a Participating Financial Institution (PFI) that matches your needs.</li><li style="margin-bottom:5px">Submit your application to the PFI with KYC documents (NIN + BVN mandatory).</li><li style="margin-bottom:5px">The PFI assesses your creditworthiness using CREDICORPs scoring infrastructure.</li><li style="margin-bottom:5px">Upon approval, funds are disbursed directly -- typically within 24-48 hours for select PFIs. Repayments are made to the PFI.</li></ol>',
+    insight: 'CREDICORP does <strong>not lend directly</strong> to individuals -- it is a wholesale DFI. All retail credit is issued through licensed PFIs. The borrower relationship is with the PFI, not CREDICORP. This means your credit agreement, interest rate, and repayment schedule are governed by the PFI you choose.',
+    gap: 'CREDICORP does not publish a standardized application rejection rate or average approval timeline across all PFIs. These vary by institution.',
+    conf:88, ccls:'conf-hi',
+    consumer:true,
+    flowId:'lending'
+  },
+  'eligibility': {
+    fact: 'CREDICORP credit is currently available to:<ol style="margin:8px 0 4px;padding-left:18px"><li style="margin-bottom:5px"><strong>Federal civil servants</strong> via IPPIS-linked payroll deduction -- the primary initial cohort.</li><li style="margin-bottom:5px"><strong>State government employees</strong> expanding progressively.</li><li style="margin-bottom:5px"><strong>Private sector workers</strong> with verifiable employment and income.</li><li style="margin-bottom:5px"><strong>NYSC members</strong> via the YouthCred scheme.</li><li style="margin-bottom:5px"><strong>Women entrepreneurs</strong> via the 10,000 Women in Mobility scheme. A valid <strong>NIN and BVN</strong> are mandatory for all borrowers.</li></ol>',
+    insight: 'The informal sector -- which represents 65% of Nigerian employment -- is currently <strong>largely excluded</strong> in practice, despite being CREDICORPs stated target. NIN coverage in the lowest income quintile is only 47%, creating a structural barrier. The portfolio is still overwhelmingly civil servant-weighted.',
+    gap: 'No published income threshold, minimum employment duration, or credit score floor for borrower eligibility. PFIs set their own additional criteria.',
+    conf:80, ccls:'conf-hi',
+    consumer:true,
+    flowId:'lending'
+  },
+  'rates': {
+    fact: 'Interest rates vary by PFI and product: <strong>Civil servants (IPPIS-linked):</strong> 3.8-3.95% flat monthly rate (Credit Direct/FCMB Group). <strong>C.A.L.M. Fund (energy/mobility):</strong> 15-20% per annum. <strong>S.C.A.L.E. program (local goods):</strong> single-digit rates (below 10% p.a.). <strong>Solar Home Systems:</strong> repayments from N20,000 per month. Loan tenures range from 1-36 months (consumer credit) to 48 months (asset finance via Ecobank).',
+    insight: 'The 3.8-3.95% flat monthly rate for civil servants translates to approximately <strong>46-47% effective annual rate (EAR)</strong> -- far above the stated reduction. However, this is still significantly below unregulated consumer lending in Nigeria (often 60-120% p.a.). The subsidy works by compressing PFI margins, not by reducing rates to near-zero.',
+    gap: 'No published rate schedule for private sector workers or informal sector borrowers. Final rates are set by individual PFIs and may exceed stated ranges.',
+    conf:75, ccls:'conf-mid',
+    consumer:true
+  },
+  'limits': {
+    fact: 'Loan limits and tenures by PFI: <strong>Credit Direct (FCMB):</strong> up to N5 million, 1-36 months. <strong>Ecobank Nigeria:</strong> asset finance, up to 48-month tenure. <strong>Optimus Bank:</strong> renewable energy, up to 24 months. <strong>Autochek/VFD MFB:</strong> mobility (used cars), 6-36 months. <strong>Abbey Mortgage Bank:</strong> housing and education finance. <strong>Wema Bank:</strong> solar solutions, up to 12 months.',
+    insight: 'The N5M ceiling for the flagship civil servant product (Credit Direct) implies an average loan of approximately N150,000 -- consistent with the N37B disbursed to 200,000+ beneficiaries. This is consumables-grade credit, not capital-forming. For asset acquisition (vehicles, solar systems), tenures are longer but limits are PFI-determined and not centrally published.',
+    gap: 'No published maximum loan size for private sector borrowers, no CREDICORP-level aggregate limit per borrower, and no published LTV ratios for asset-backed products.',
+    conf:72, ccls:'conf-mid',
+    consumer:true
+  },
+  'repayment': {
+    fact: 'Repayment mechanisms depend on borrower type: <strong>Federal civil servants:</strong> automatic third-party salary deductions via IPPIS -- funds are deducted before reaching the borrower. <strong>Other borrowers:</strong> standard PFI repayment channels (direct debit, bank transfer). Consequences for non-repayment include: NIN-linked credit score downgrade, potential restrictions on passport renewal and driver licence applications, and PFI legal recovery.',
+    insight: 'The IPPIS automatic deduction mechanism is the reason for the 0% NPL rate -- it eliminates borrower agency in repayment. This is not a credit culture improvement, it is a payroll capture mechanism. The real test of CREDICORPs credit infrastructure will come when informal and private sector borrowers -- without IPPIS -- become a significant share of the portfolio.',
+    gap: 'The consequence framework (passport/licence restrictions) is NOT yet legally operationalized under CAMA. Enforcement requires HB.2507 enactment. Currently it is a deterrence communication only.',
+    conf:82, ccls:'conf-hi',
+    consumer:true,
+    flowId:'default'
+  },
+  'youthcred': {
+    fact: '<strong>YouthCred</strong> is CREDICORPs scheme targeting 400,000 Nigerians aged 18-35, with a specific focus on <strong>National Youth Service Corps (NYSC) members</strong>. It is designed to build early-stage financial confidence and credit history for young Nigerians entering the workforce. CREDICORP signed a landmark partnership with NYSC to deliver this scheme. It provides access to credit for productivity tools, mobility, and life essentials.',
+    insight: 'YouthCred is strategically significant: NYSC members represent a large, educated, verifiable, and geographically distributed cohort -- ideal for building a credit bureau from the ground up. However, NYSC monthly allowances (approximately N33,000) are very low, raising questions about repayment capacity without IPPIS-equivalent deduction infrastructure for corps members.',
+    gap: 'Specific loan limits, interest rates, and PFI partners for YouthCred have not been published. Uptake data and approval rates for corps members are not in the public domain.',
+    conf:70, ccls:'conf-mid',
+    consumer:true
+  },
+  'women': {
+    fact: '<strong>10,000 Women in Mobility</strong> is a CREDICORP scheme empowering women across all 36 states and the FCT with access to cars, tricycles, and motorcycles. It includes technical training and entrepreneurship support. Key partners: <strong>Simba TVS</strong> and <strong>Gamma Mobility</strong>. The initiative provides credit for transport assets to enable women to generate income in the logistics and mobility sector.',
+    insight: 'This initiative addresses two structural gaps simultaneously: female financial exclusion (women are 49% of current beneficiaries but face more barriers in the informal sector) and the mobility infrastructure deficit in Nigerias transport economy. By targeting asset acquisition rather than consumption credit, it has stronger income-generation potential than standard consumer loans.',
+    gap: 'Disbursement data, uptake rates, and geographic distribution of beneficiaries under this scheme have not been published.',
+    conf:72, ccls:'conf-mid',
+    consumer:true
+  },
+  'green': {
+    fact: '<strong>G.R.E.E.N</strong> (Green Recovery and Economic Empowerment through Naira) is CREDICORPs green economy program with a live dashboard at greendashboard.credicorp-register.ng. It tracks clean-energy credit metrics including CO2 equivalent reductions. The program channels credit toward solar installations, CNG vehicle conversions, and other clean-energy assets that reduce household energy costs.',
+    insight: 'G.R.E.E.N represents CREDICORPs most data-forward initiative -- the live dashboard signals an intent toward transparency and impact measurement that is absent from the core financial disclosures. The CO2e tracking (797,336 kgCO2e reported) suggests environmental impact accounting is being integrated into the DFI model, which could attract ESG-aligned multilateral funding.',
+    gap: 'The methodology for CO2e calculations, the audit trail for green credit disbursements, and the criteria for qualifying green assets have not been published.',
+    conf:68, ccls:'conf-mid',
+    consumer:true
+  },
+  'ippis': {
+    fact: '<strong>IPPIS</strong> (Integrated Personnel and Payroll Information System) is Nigerias federal government payroll database. CREDICORP has deep integration with IPPIS, which allows <strong>automated third-party salary deductions</strong> for loan repayments -- funds are deducted before reaching the civil servant borrower. This provides PFIs with near-guaranteed repayment security and is the primary reason for the 0% NPL rate.',
+    insight: 'IPPIS integration is both CREDICORPs greatest strength and its most significant constraint. It makes civil servant lending nearly risk-free, but creates a false confidence in the portfolio quality. The model is fundamentally a <strong>payroll capture system disguised as consumer credit</strong>. Scaling beyond IPPIS-covered workers requires a completely different risk architecture.',
+    gap: 'The specific deduction protocols, the process for handling salary delays or non-payment months, and the dispute resolution mechanism for incorrect IPPIS deductions are not publicly documented.',
+    conf:85, ccls:'conf-hi',
+    consumer:true,
+    flowId:'scoring'
+  },
+  'leadership': {
+    fact: 'CREDICORP executive leadership: <strong>MD/CEO: Engr. Uzoma Nwagba</strong> -- heads the institution and is the primary public spokesperson. <strong>ED Operations: Olanike Kolawole.</strong> <strong>ED Credit & Portfolio Management: Aisha Abdullahi.</strong> Board inaugurated February 2026 by VP Kashim Shettima. <strong>Chairman: Otunba Aderemi Abdul.</strong> The 25-person team has a median age of 34 and is 56% female.',
+    insight: 'The leadership profile -- young, female-majority, digitally native -- is deliberately designed to signal a break from legacy Nigerian financial institution culture. Nwagba is on record mandating AI tool use (Copilot, ChatGPT) for all staff. This is an unusual and aggressive stance for a government DFI, and it shapes the institutions lean, tech-first operating model.',
+    gap: 'No published CVs, performance contracts, or key performance indicators for executive leadership. Board charter details and meeting frequency not public.',
+    conf:80, ccls:'conf-hi',
+    consumer:true
+  },
+  'comparison': {
+    fact: 'CREDICORP vs comparable institutions: <strong>vs NIRSAL:</strong> NIRSAL covers agricultural guarantees (statutory, 1.2M+ beneficiaries, 7-12% NPL). CREDICORP covers consumer credit (CAMA, 200K+ beneficiaries, 0% NPL). <strong>vs DBN:</strong> DBN covers SME wholesale lending (statutory, 300K+, 5-8% NPL). <strong>vs Bank of Industry:</strong> BoI covers industrial/manufacturing (statutory, larger capital base). CREDICORP is the only DFI focused exclusively on consumer (not enterprise) credit.',
+    insight: 'CREDICORPs key differentiator is its <strong>consumer-first mandate</strong> in a DFI landscape dominated by agricultural and enterprise finance. However, it is the only major DFI without statutory status -- NIRSAL, DBN, and BoI all have dedicated legislation. This is a material institutional risk. Its 0% NPL is not comparable to peers because the portfolio composition is fundamentally different (payroll-captured civil servants vs. market-rate borrowers).',
+    gap: 'No independent comparative analysis has been published by CBN, IMF, or World Bank benchmarking CREDICORP against peer DFIs on risk-adjusted metrics.',
+    conf:78, ccls:'conf-mid',
+    flowId:'lending'
+  },
+  'howcredicorpworks': {
+    fact: 'CREDICORP operates as a <strong>three-tier system</strong>:<ol style="margin:8px 0 4px;padding-left:18px"><li style="margin-bottom:5px"><strong>CREDICORP (Tier 1):</strong> receives federal capital, sets policy, provides wholesale funding and credit guarantees. It does NOT lend directly to individuals.</li><li style="margin-bottom:5px"><strong>PFIs -- Participating Financial Institutions (Tier 2):</strong> licensed banks, MFIs, and fintechs that receive CREDICORPs capital lines and issue retail loans to individuals.</li><li style="margin-bottom:5px"><strong>Borrowers (Tier 3):</strong> individuals who apply to and borrow from PFIs, not from CREDICORP directly.</li></ol>',
+    insight: 'This wholesale model has two major advantages: <strong>scale without headcount</strong> (25 staff managing N37B+ by routing through 31 PFIs) and <strong>risk distribution</strong> (PFIs retain skin-in-the-game). The risk is that borrower experience quality is entirely dependent on PFI conduct -- CREDICORP cannot control how PFIs treat borrowers, communicate terms, or handle disputes.',
+    gap: 'No published PFI conduct standards, borrower complaint mechanism, or CREDICORP-level consumer protection enforcement process.',
+    conf:88, ccls:'conf-hi',
+    consumer:true,
+    flowId:'lending'
+  },
+  'documents': {
+    fact: 'Required documents for CREDICORP credit (applied through a PFI): <strong>Identity:</strong> Valid NIN (National Identification Number) and BVN (Bank Verification Number) -- both mandatory. <strong>Employment proof:</strong> payslip or employment letter. <strong>For civil servants:</strong> IPPIS enrollment confirmation. <strong>For asset-backed loans (vehicles, solar):</strong> additional technical assessment by the PFI or equipment vendor. Specific document requirements vary by PFI and product type.',
+    insight: 'The NIN and BVN requirements are the primary eligibility barrier. NIN coverage in Nigerias lowest income quintile is approximately 47% -- meaning over half of the most vulnerable Nigerians are structurally excluded before any credit assessment begins.',
+    gap: 'No standardized CREDICORP-issued checklist for borrower documentation. Each PFI may require additional documents not listed in CREDICORPs public materials.',
+    conf:75, ccls:'conf-mid',
+    consumer:true
+  },
+  'sectors': {
+    fact: 'CREDICORP credit covers five thematic sectors:<ol style="margin:8px 0 4px;padding-left:18px"><li style="margin-bottom:5px"><strong>Mobility:</strong> CNG/Electric vehicles, tricycles, motorcycles.</li><li style="margin-bottom:5px"><strong>Energy Solutions:</strong> Solar panels, inverters, generators.</li><li style="margin-bottom:5px"><strong>Electronics:</strong> Locally assembled smartphones, tablets, laptops.</li><li style="margin-bottom:5px"><strong>Home Improvement:</strong> Furniture, appliances, building materials.</li><li style="margin-bottom:5px"><strong>Life Essentials:</strong> Healthcare, apparel, food and beverages. Under S.C.A.L.E., all purchases must be from verified Nigerian manufacturers.</li></ol>',
+    insight: 'The sector coverage reflects a deliberate substitution strategy -- replacing immediate cash outlay with structured credit for goods that Nigerians already buy. The electronics sector is particularly significant given device penetration is the primary channel for digital financial services inclusion.',
+    gap: 'No published breakdown of credit volume by sector. It is unknown whether mobility dominates (likely given the dedicated N20B fund) or whether electronics and home improvement are gaining traction.',
+    conf:80, ccls:'conf-hi',
+    consumer:true
+  },
+  'mandate': {
+    fact: 'CREDICORPs core mandate: <strong>Democratize access to consumer credit</strong> for Nigerias working population. Three pillars:<ol style="margin:8px 0 4px;padding-left:18px"><li style="margin-bottom:5px"><strong>Capital</strong> -- provide wholesale funding and credit guarantees to PFIs to lower borrowing costs.</li><li style="margin-bottom:5px"><strong>Infrastructure</strong> -- build a national credit bureau linked to NIN so every economically active citizen has a credit score.</li><li style="margin-bottom:5px"><strong>Cultural Re-orientation</strong> -- shift Nigerians from cash-only to credit-enabled consumption. Target: 50% of economically active population in formal credit by 2030. Estimated credit gap: N183 trillion.</li></ol>',
+    insight: 'The N183 trillion credit gap target is deliberately set to be unfillable by government alone -- Nwagba has stated explicitly that every financial institution must participate. CREDICORPs role is not to fill the gap but to <strong>de-risk the market</strong> so private capital flows into consumer credit. This is a market-making mandate, not a direct-service mandate.',
+    gap: 'No published methodology for the N183T credit gap estimate. No baseline measurement of current formal credit penetration rate as a starting benchmark for the 50% target.',
+    conf:85, ccls:'conf-hi',
+    consumer:true
+  }
+,
+
+  'flow_lending': {
+    fact: 'The <strong>Consumer Credit Lending Flow</strong> covers 9 stages:<ol style=margin-top:8px;padding-left:18px;line-height:1.9><li><strong>Borrower identifies need</strong> -- visits credicorp.ng to explore options</li><li><strong>PFI selection</strong> -- borrower selects a Participating Financial Institution</li><li><strong>Application submission</strong> -- KYC documents, NIN and BVN submitted</li><li><strong>PFI credit assessment</strong> -- creditworthiness evaluated via CREDICORP scoring</li><li><strong>Credit guarantee request</strong> -- PFI requests CREDICORP guarantee</li><li><strong>CREDICORP approval</strong> -- guarantee issued and funds disbursed to PFI</li><li><strong>Loan disbursement</strong> -- PFI disburses loan to borrower</li><li><strong>Repayment via IPPIS</strong> -- deducted at source for civil servants</li><li><strong>Portfolio monitoring</strong> -- CREDICORP tracks NPL rate and compliance</li></ol>',
+    insight: 'The critical decision gate at Stage 4 (PFI Credit Assessment) is where CREDICORP infrastructure is applied but the PFI retains full origination risk. CREDICORP assumes a portion of default risk through the guarantee, not the assessment itself. This means a borrower can meet CREDICORPs eligibility criteria but still be declined by an individual PFI on its own additional standards. There is no published appeals mechanism.',
+    gap: 'The exact PFI-specific approval criteria beyond the CREDICORP baseline are not standardized or publicly disclosed. Average time from application to disbursement per PFI is not published.',
+    conf:85, ccls:'conf-hi', flowId:'lending'
+  },
+  'flow_pfi': {
+    fact: 'The <strong>PFI Onboarding and Vetting Flow</strong> covers 8 stages:<ol style=margin-top:8px;padding-left:18px;line-height:1.9><li><strong>Expression of interest</strong> -- institution submits application to Partnerships</li><li><strong>Application logging</strong> -- acknowledged and entered into the partner pipeline</li><li><strong>CBN licence review</strong> -- Partnerships verifies regulatory standing</li><li><strong>Risk assessment</strong> -- Credit Risk evaluates capital adequacy and NPL history</li><li><strong>Credit committee review</strong> -- internal scoring and suitability assessment</li><li><strong>Board approval</strong> -- CREDICORP Board approves the partnership</li><li><strong>MOU signing and onboarding</strong> -- formal agreement executed, accounts activated</li><li><strong>First disbursement</strong> -- PFI begins on-lending to eligible borrowers</li></ol>',
+    insight: 'The remediation loop (Stage 5b back to Stage 2) is significant -- it means CREDICORP can and does reject institutions that do not meet standards, but gives them a path to reapply. The MOU terms (Stage 7) are the most commercially sensitive document in the ecosystem -- the exact risk-sharing percentages and guarantee coverage limits per asset class are negotiated here and are proprietary.',
+    gap: 'The number of PFI applications received vs accepted is not published. MOU terms and risk-sharing percentages remain proprietary. Average onboarding timeline not disclosed.',
+    conf:78, ccls:'conf-hi', flowId:'pfi'
+  },
+  'flow_scoring': {
+    fact: 'The <strong>NIN-Linked Credit Scoring Pipeline</strong> covers 8 stages:<ol style=margin-top:8px;padding-left:18px;line-height:1.9><li><strong>Consent collection</strong> -- borrower provides NIN and BVN consent to PFI</li><li><strong>NIN submission</strong> -- PFI submits to CREDICORP scoring engine</li><li><strong>NIMC identity retrieval</strong> -- identity verified against national registry</li><li><strong>IPPIS payroll check</strong> -- employment and income verified for civil servants</li><li><strong>Credit model run</strong> -- proprietary scoring algorithm applied</li><li><strong>Score evaluation</strong> -- score assessed against CREDICORP thresholds</li><li><strong>Recommendation generation</strong> -- approve, refer, or decline output produced</li><li><strong>PFI notification</strong> -- outcome communicated to PFI loan officer</li></ol>',
+    insight: 'Stage 3 (credit bureau pull) reveals a critical infrastructure gap -- the bureau being built is still in development. Until it achieves full coverage, first-time borrowers with no credit history are assessed primarily on identity verification and payroll data, not repayment behavior. This means the "score" for new borrowers is essentially an employment verification, not a true creditworthiness assessment. The 300-850 range mirrors the US FICO format, but the underlying data inputs are fundamentally different.',
+    gap: 'The AI scoring algorithm weights, minimum acceptable score thresholds, and the criteria for the "credit improvement path" are proprietary. The bureau currently lacks coverage of informal sector financial behavior.',
+    conf:72, ccls:'conf-mid', flowId:'scoring'
+  },
+  'flow_capital': {
+    fact: 'The <strong>Capital Deployment Pipeline</strong> operates across 4 tiers:<ol style=margin-top:8px;padding-left:18px;line-height:1.9><li><strong>Federal appropriation</strong> -- FG deposits into the N100B Consumer Credit Fund</li><li><strong>CREDICORP receipt</strong> -- Finance and Treasury logs and structures the allocation</li><li><strong>Board deployment plan</strong> -- Board approves sectoral allocation strategy</li><li><strong>Wholesale liquidity lines</strong> -- subsidised credit lines structured per PFI</li><li><strong>PFI drawdown</strong> -- qualifying PFIs draw down approved liquidity lines</li><li><strong>Retail on-lending</strong> -- PFIs disburse to individual borrowers</li><li><strong>Repayment cascade</strong> -- repayments flow back through PFI to CREDICORP to FG</li><li><strong>Monitoring and reporting</strong> -- CREDICORP tracks deployment pace and impact</li></ol>',
+    insight: 'The two parallel Tier 2 mechanisms (liquidity lines + guarantee pool) serve different risk profiles: liquidity lines mean CREDICORP is directly exposed to repayment; guarantee pools mean CREDICORP only pays on default. The exact split between these two mechanisms is not published, but the dominance of civil servant lending (IPPIS-backed) suggests the liquidity line model is currently primary -- because the default risk on civil servant loans is near-zero, there is little need for the guarantee pool yet. The guarantee pool will become critical as private sector lending grows.',
+    gap: 'The split between wholesale liquidity lines and credit guarantee pool by volume is not published. NSIA co-investment timeline and terms are not disclosed.',
+    conf:75, ccls:'conf-mid', flowId:'capital'
+  },
+  'flow_default': {
+    fact: 'The <strong>Default and Recovery Process</strong> covers 8 stages:<ol style=margin-top:8px;padding-left:18px;line-height:1.9><li><strong>Missed payment flagged</strong> -- PFI system marks account as overdue</li><li><strong>Soft collections</strong> -- PFI contacts borrower via call and SMS reminders</li><li><strong>Escalation to hard collections</strong> -- formal demand letter issued after 60 days</li><li><strong>CREDICORP notified</strong> -- PFI reports NPL to CREDICORP Risk unit</li><li><strong>NIN consequence framework invoked</strong> -- credit restriction applied via NIMC</li><li><strong>Guarantee call</strong> -- CREDICORP credit guarantee activated to cover PFI exposure</li><li><strong>Legal enforcement</strong> -- proceedings initiated for significant amounts</li><li><strong>Recovery and NPL update</strong> -- recovered amounts logged, NPL reporting updated</li></ol>',
+    insight: 'Stage 3 (IPPIS forced deduction) is the reason for the 0% NPL -- it essentially removes borrower agency in the recovery process. The civil servant cannot choose not to repay; the money is taken before it arrives. This is operationally brilliant but creates a false picture of credit culture. Stage 7 (consequence framework) is the most publicised deterrent but legally the weakest -- CREDICORP cannot enforce passport or licence restrictions under its current CAMA corporate status. HB.2507 enactment is required.',
+    gap: 'The guarantee percentage CREDICORP covers per asset class is proprietary. The legal mechanism for activating passport restrictions pre-HB.2507 is unclear. Recovery rates for non-IPPIS borrowers are not published.',
+    conf:80, ccls:'conf-hi', flowId:'default'
+  }
+
+};
+
+var MOD_KB = {
+  financials:'financials', risk:'risk', ops:'risk',
+  partners:'partners', policy:'legal', programs:'calm',
+  impact:'impact', tech:'tech'
+};
+
+function findResp(txt) {
+  var q = txt.toLowerCase();
+  // Module context overrides keyword matching
+  if (curMod !== 'all' && MOD_KB[curMod] && KB[MOD_KB[curMod]]) return KB[MOD_KB[curMod]];
+
+  // -- PROCESS FLOWS -- check before generic application/process
+  if (q.indexOf('walk me through')>-1 || q.indexOf('step by step')>-1 || q.indexOf('full process')>-1) {
+    if (q.indexOf('default')>-1 || q.indexOf('recover')>-1) return KB['flow_default'];
+    if (q.indexOf('pfi')>-1 || q.indexOf('onboard')>-1 || q.indexOf('partner')>-1 && q.indexOf('how')>-1) return KB['flow_pfi'];
+    if (q.indexOf('scor')>-1 || q.indexOf('nin')>-1) return KB['flow_scoring'];
+    if (q.indexOf('capital')>-1 || q.indexOf('money')>-1 || q.indexOf('fund')>-1) return KB['flow_capital'];
+    return KB['flow_lending'];
+  }
+  if (q.indexOf('flow')>-1 || q.indexOf('flowchart')>-1 || q.indexOf('diagram')>-1 || q.indexOf('map')>-1 && q.indexOf('process')>-1) {
+    if (q.indexOf('default')>-1 || q.indexOf('recover')>-1) return KB['flow_default'];
+    if (q.indexOf('pfi')>-1 || q.indexOf('onboard')>-1 || q.indexOf('vett')>-1) return KB['flow_pfi'];
+    if (q.indexOf('scor')>-1 || q.indexOf('nin')>-1 || q.indexOf('credit score')>-1) return KB['flow_scoring'];
+    if (q.indexOf('capital')>-1 || q.indexOf('deploy')>-1 || q.indexOf('money reach')>-1) return KB['flow_capital'];
+    if (q.indexOf('lend')>-1 || q.indexOf('loan')>-1 || q.indexOf('credit')>-1) return KB['flow_lending'];
+    return KB['flow_lending'];
+  }
+  if (q.indexOf('lending process')>-1 || q.indexOf('loan process')>-1 || q.indexOf('credit process')>-1) return KB['flow_lending'];
+  if (q.indexOf('how does a bank become')>-1 || q.indexOf('pfi onboard')>-1 || q.indexOf('become a pfi')>-1 || q.indexOf('become a partner')>-1) return KB['flow_pfi'];
+  if (q.indexOf('scoring pipeline')>-1 || q.indexOf('scoring process')>-1 || q.indexOf('how is score')>-1 || q.indexOf('how score')>-1) return KB['flow_scoring'];
+  if (q.indexOf('how does money')>-1 || q.indexOf('capital reach')>-1 || q.indexOf('money reach borrower')>-1 || q.indexOf('federal money')>-1) return KB['flow_capital'];
+  if (q.indexOf('what happens when')>-1 && q.indexOf('default')>-1) return KB['flow_default'];
+  if (q.indexOf('default process')>-1 || q.indexOf('recovery process')>-1 || q.indexOf('what if i miss')>-1 || q.indexOf('miss a payment')>-1) return KB['flow_default'];
+  if (q.indexOf('what happens after')>-1 && (q.indexOf('default')>-1 || q.indexOf('miss')>-1 || q.indexOf('not pay')>-1)) return KB['flow_default'];
+
+
+  // PRIORITY 1: Specific named programs (before generic matchers)
+  if (q.indexOf('youthcred')>-1 || q.indexOf('nysc')>-1 || q.indexOf('corps member')>-1) return KB['youthcred'];
+  if (q.indexOf('10,000 women')>-1 || q.indexOf('10000 women')>-1 || q.indexOf('women in mobility')>-1) return KB['women'];
+  if (q.indexOf('g.r.e.e.n')>-1 || q.indexOf('green fund')>-1 || q.indexOf('green recovery')>-1) return KB['green'];
+  if (q.indexOf('ippis')>-1 || q.indexOf('payroll deduct')>-1 || q.indexOf('salary deduct')>-1) return KB['ippis'];
+  if (q.indexOf('calm fund')>-1 || q.indexOf('c.a.l.m')>-1) return KB['calm'];
+  if (q.indexOf('scale program')>-1 || q.indexOf('s.c.a.l.e')>-1) return KB['calm'];
+  if (q.indexOf('youthcred')>-1 || (q.indexOf('youth')>-1 && q.indexOf('credit')>-1)) return KB['youthcred'];
+
+  // PRIORITY 2: Revenue/financial model (before generic 'what is credicorp')
+  if (q.indexOf('revenue')>-1 || q.indexOf('business model')>-1 || q.indexOf('how does credicorp make')>-1) return KB['revenue'];
+  if (q.indexOf('sustainability')>-1 || q.indexOf('profit')>-1 || q.indexOf('fee')>-1 && q.indexOf('guarantee')>-1) return KB['revenue'];
+
+  // PRIORITY 3: NPL (before 'rate' which would catch 'npl rate')
+  if (q.indexOf('npl')>-1 || q.indexOf('non-performing')>-1 || q.indexOf('loan performance')>-1 || q.indexOf('zero percent')>-1) return KB['npl'];
+  if (q.indexOf('0% npl')>-1 || q.indexOf('zero npl')>-1) return KB['npl'];
+
+  // PRIORITY 4: NIN/Scoring (before 'how...work' generic)
+  if (q.indexOf('nin')>-1 && (q.indexOf('scor')>-1 || q.indexOf('bureau')>-1 || q.indexOf('link')>-1)) return KB['nin'];
+  if (q.indexOf('credit score')>-1 || q.indexOf('credit bureau')>-1 || q.indexOf('scoring system')>-1) return KB['nin'];
+  if (q.indexOf('300')>-1 && q.indexOf('850')>-1) return KB['nin'];
+
+  // PRIORITY 5: Eligibility (before 'apply' to catch 'can I apply / who can apply')
+  if (q.indexOf('eligib')>-1 || q.indexOf('qualify')>-1) return KB['eligibility'];
+  if (q.indexOf('who can')>-1 || q.indexOf('can i apply')>-1 || q.indexOf('can i get')>-1) return KB['eligibility'];
+  if (q.indexOf('civil servant')>-1 || q.indexOf('self-employ')>-1 || q.indexOf('self employ')>-1 || q.indexOf('private sector')>-1) return KB['eligibility'];
+  if (q.indexOf('only for')>-1 || (q.indexOf('for')>-1 && q.indexOf('worker')>-1)) return KB['eligibility'];
+
+  // PRIORITY 6: Application/How to get credit
+  if (q.indexOf('how')>-1 && (q.indexOf('credit')>-1 || q.indexOf('loan')>-1) && (q.indexOf('get')>-1 || q.indexOf('access')>-1 || q.indexOf('apply')>-1)) return KB['application'];
+  if (q.indexOf('apply')>-1 || q.indexOf('application')>-1) return KB['application'];
+  if (q.indexOf('step')>-1 || q.indexOf('process')>-1) return KB['application'];
+  if (q.indexOf('approval')>-1 || q.indexOf('disburs')>-1 && q.indexOf('how')>-1) return KB['application'];
+
+  // PRIORITY 7: Rates (interest rates - specific)
+  if (q.indexOf('interest rate')>-1 || q.indexOf('interest %')>-1 || q.indexOf('what rate')>-1 || q.indexOf('percent per')>-1) return KB['rates'];
+  if (q.indexOf('flat rate')>-1 || q.indexOf('monthly rate')>-1 || q.indexOf('annual rate')>-1 || q.indexOf('p.a.')>-1) return KB['rates'];
+  if (q.indexOf('how expensive')>-1 || q.indexOf('cost of credit')>-1 || q.indexOf('cost of borrowing')>-1) return KB['rates'];
+
+  // PRIORITY 8: Loan limits (specific - not 'how much capital')
+  if (q.indexOf('loan limit')>-1 || q.indexOf('maximum loan')>-1 || q.indexOf('loan amount')>-1 || q.indexOf('how much can i')>-1) return KB['limits'];
+  if (q.indexOf('tenure')>-1 || q.indexOf('duration')>-1 || q.indexOf('how long')>-1 && q.indexOf('loan')>-1) return KB['limits'];
+  if (q.indexOf('n5 million')>-1 || q.indexOf('5m')>-1 || q.indexOf('loan cap')>-1) return KB['limits'];
+
+  // PRIORITY 9: Capital/Financial deployment (before generic 'how much')
+  if (q.indexOf('capital deploy')>-1 || q.indexOf('capital disburs')>-1 || q.indexOf('n37b')>-1 || q.indexOf('n100b')>-1) return KB['financials'];
+  if (q.indexOf('consumer credit fund')>-1 || q.indexOf('appropriation')>-1 || q.indexOf('budget alloc')>-1) return KB['financials'];
+  if ((q.indexOf('how much')>-1 || q.indexOf('how many')>-1) && q.indexOf('disburs')>-1) return KB['financials'];
+  if (q.indexOf('total disburs')>-1 || q.indexOf('portfolio size')>-1 || q.indexOf('fund size')>-1) return KB['financials'];
+
+  // PRIORITY 10: Repayment/Default/Consequence
+  if (q.indexOf('repay')>-1 || q.indexOf('consequence')>-1 || q.indexOf('passport')>-1) return KB['repayment'];
+  if (q.indexOf('what happen')>-1 && q.indexOf('default')>-1) return KB['repayment'];
+  if (q.indexOf('licence')>-1 && (q.indexOf('credit')>-1 || q.indexOf('default')>-1)) return KB['repayment'];
+
+  // PRIORITY 11: Documents
+  if (q.indexOf('document')>-1 || q.indexOf('what do i need')>-1 || q.indexOf('requirement')>-1) return KB['documents'];
+  if (q.indexOf('bvn')>-1 || (q.indexOf('nin')>-1 && q.indexOf('need')>-1)) return KB['documents'];
+
+  // PRIORITY 12: Sectors/what to buy
+  if (q.indexOf('sector')>-1 || q.indexOf('what can i buy')>-1 || q.indexOf('what goods')>-1) return KB['sectors'];
+  if (q.indexOf('vehicle')>-1 || q.indexOf('tricycle')>-1 || q.indexOf('motorcycle')>-1 || q.indexOf('phone')>-1 || q.indexOf('laptop')>-1) return KB['sectors'];
+
+  // PRIORITY 13: Mandate/Mission
+  if (q.indexOf('mandate')>-1 || q.indexOf('mission')>-1 || q.indexOf('purpose')>-1 || q.indexOf('goal')>-1 || q.indexOf('objective')>-1) return KB['mandate'];
+  if (q.indexOf('why was')>-1 || q.indexOf('when was')>-1 || q.indexOf('established')>-1 || q.indexOf('founded')>-1) return KB['mandate'];
+  if (q.indexOf('183 trillion')>-1 || q.indexOf('credit gap')>-1 || q.indexOf('50%')>-1 && q.indexOf('2030')>-1) return KB['mandate'];
+
+  // PRIORITY 14: Comparison (before generic 'how credicorp works')
+  if (q.indexOf('compare')>-1 && (q.indexOf('nirsal')>-1 || q.indexOf('dbn')>-1 || q.indexOf('bank of industry')>-1 || q.indexOf('calm')>-1 || q.indexOf('scale')>-1)) {
+    if (q.indexOf('calm')>-1 || q.indexOf('scale')>-1) return KB['calm'];
+    return KB['comparison'];
+  }
+  if (q.indexOf('nirsal')>-1 || q.indexOf('vs nirsal')>-1 || q.indexOf('dbn')>-1) return KB['comparison'];
+  if (q.indexOf('compare')>-1 || (q.indexOf(' vs ')>-1 && (q.indexOf('credit')>-1 || q.indexOf('dfi')>-1))) return KB['comparison'];
+
+  // PRIORITY 15: CALM/SCALE programs
+  if (q.indexOf('calm')>-1 || q.indexOf('scale')>-1 || q.indexOf('solar')>-1 || q.indexOf('cng')>-1 || q.indexOf('conversion')>-1) return KB['calm'];
+
+  // PRIORITY 16: Leadership/Board
+  if (q.indexOf('nwagba')>-1 || q.indexOf('uzoma')>-1 || q.indexOf('ceo')>-1 || q.indexOf('md ')>-1) return KB['leadership'];
+  if (q.indexOf('board')>-1 || q.indexOf('director')>-1 || q.indexOf('governance')>-1) return KB['leadership'];
+  if (q.indexOf('who run')>-1 || q.indexOf('who lead')>-1 || q.indexOf('who is in charge')>-1) return KB['leadership'];
+
+  // PRIORITY 17: General 'how credicorp works'
+  if ((q.indexOf('how')>-1 && q.indexOf('work')>-1) || q.indexOf('explain credicorp')>-1) return KB['howcredicorpworks'];
+  if (q.indexOf('what is credicorp')>-1 || q.indexOf('tell me about credicorp')>-1 || q.indexOf('overview')>-1) return KB['howcredicorpworks'];
+
+  // PRIORITY 18: Legal status
+  if (q.indexOf('legal')>-1 || q.indexOf('cama')>-1 || q.indexOf('hb.2507')>-1 || q.indexOf('statutory')>-1 || q.indexOf('legislation')>-1) return KB['legal'];
+
+  // PRIORITY 19: Gaps
+  if (q.indexOf('gap')>-1 || q.indexOf('missing data')>-1 || q.indexOf('what is unknown')>-1) return KB['gap'];
+
+  // PRIORITY 20: Risk controls (not default/repayment)
+  if (q.indexOf('risk')>-1 && (q.indexOf('control')>-1 || q.indexOf('management')>-1 || q.indexOf('mitigation')>-1)) return KB['risk'];
+  if (q.indexOf('default')>-1 || q.indexOf('non-payment')>-1) return KB['repayment'];
+
+  // PRIORITY 21: PFI/Partners
+  if (q.indexOf('pfi')>-1 || q.indexOf('participating')>-1 || q.indexOf('partner institution')>-1) return KB['partners'];
+  if (q.indexOf('which bank')>-1 || q.indexOf('credit direct')>-1 || q.indexOf('ecobank')>-1 || q.indexOf('wema')>-1) return KB['partners'];
+
+  // PRIORITY 22: Impact/Demographics
+  if (q.indexOf('impact')>-1 || q.indexOf('beneficiar')>-1 || q.indexOf('demographic')>-1 || q.indexOf('how many people')>-1) return KB['impact'];
+  if (q.indexOf('female')>-1 || q.indexOf('youth')>-1) return KB['impact'];
+
+  // PRIORITY 23: Tech stack
+  if (q.indexOf('technology')>-1 || q.indexOf('digital')>-1 || q.indexOf('paperless')>-1 || q.indexOf('ai tool')>-1 || q.indexOf('copilot')>-1) return KB['tech'];
+
+  // SMART FALLBACK
+  return '__ESCALATE__';
+}
+// -- KNOWLEDGE GRID --
+var CARDS = [
+  {id:'financials',icon:'&#128176;',title:'Financial Architecture',sub:'Capitalization &bull; Revenue &bull; Sustainability',body:'N100B Consumer Credit Fund. Wholesale DFI model with break-even sustainability. No audited financials in public domain.',tags:['N100B Fund','Break-even','Sovereign subsidy'],gaps:['No P&L public'],cov:55},
+  {id:'risk',icon:'&#9888;&#65039;',title:'Risk & Portfolio Quality',sub:'NPLs &bull; Underwriting &bull; Consequence framework',body:'0.0% NPL (point-in-time). IPPIS-backed civil servant deductions. NIN-linked consequence framework. Risk-sharing with PFIs.',tags:['0% NPL','IPPIS deductions','KYC: NIN/BVN'],gaps:['Risk model proprietary'],cov:62},
+  {id:'policy',icon:'&#128220;',title:'Legal & Governance',sub:'CAMA status &bull; HB.2507 &bull; Board',body:'CAMA-incorporated, not statutory. HB.2507 at 2nd reading (Oct 2025). Board inaugurated Feb 2026 with cross-agency representation.',tags:['CAMA Status','FCCPC oversight','NDPA 2023'],gaps:['HB.2507 Pending'],cov:78},
+  {id:'partners',icon:'&#129309;',title:'PFI Ecosystem',sub:'Partners &bull; Product terms &bull; Eligibility',body:'31 PFIs across commercial banks, MFIs, fintechs. Civil servant rates fixed at 3.8-3.95% flat monthly.',tags:['31 PFIs','3.8-3.95% flat','Credit Direct'],gaps:[],cov:71},
+  {id:'programs',icon:'&#127807;',title:'Thematic Programs',sub:'C.A.L.M. &bull; S.C.A.L.E. &bull; G.R.E.E.N &bull; YouthCred',body:'5 active programs targeting energy transition, local manufacturing, youth, women, and green economy.',tags:['C.A.L.M.','S.C.A.L.E.','YouthCred','N20B Mobility'],gaps:[],cov:83},
+  {id:'impact',icon:'&#128202;',title:'Impact & Demographics',sub:'Beneficiaries &bull; Gender &bull; First-timers',body:'1.6M applications processed. 200K+ active. 50% first-time credit users. 49% female. 45% youth (18-35).',tags:['50% first-timers','49% female','45% youth'],gaps:['Geographic data absent'],cov:68},
+  {id:'tech',icon:'&#128187;',title:'Technology Stack',sub:'NIN bureau &bull; AI tools &bull; IPPIS',body:'100% paperless. AI-native (MS Copilot mandatory). NIN-linked national credit bureau in development. Score: 300-850.',tags:['NIN bureau','300-850 score','IPPIS linked'],gaps:['Vendor names NDA'],cov:58},
+  {id:'macro',icon:'&#127758;',title:'Macro & Policy Context',sub:'Renewed Hope &bull; $1T economy &bull; Credit gap',body:'N183T estimated credit gap. Target: 50% of economically active population by 2030. Aligned with Tinubu Renewed Hope agenda.',tags:['N183T gap','50% target','2030 horizon'],gaps:[],cov:74}
+];
+
+function buildGrid() {
+  try {
+    var g = document.getElementById('kGrid');
+    if(!g) return;
+  g.innerHTML = CARDS.map(function(c){
+      var tags = c.tags.map(function(t){return '<span class="k-tag">'+t+'</span>';}).join('');
+      var gtags = c.gaps.map(function(t){return '<span class="k-tag gap">'+t+'</span>';}).join('');
+      return '<div class="k-card" data-id="'+c.id+'" onclick="openDetail(\''+c.id+'\')">'+
+        '<div class="k-head"><div class="k-icon">'+c.icon+'</div><div><div class="k-title">'+c.title+'</div><div class="k-sub">'+c.sub+'</div></div></div>'+
+        '<div class="k-body">'+c.body+'</div>'+
+        '<div class="k-tags">'+tags+gtags+'</div>'+
+        '<div class="k-cov"><span class="k-cov-lbl">Coverage</span><div class="k-cov-bar"><div class="k-cov-fill" style="width:'+c.cov+'%"></div></div><span class="k-cov-pct">'+c.cov+'%</span></div>'+
+        '</div>';
+    }).join('');
+    initCardGlow();
+  
+  } catch(e) { console.error("buildGrid error:",e.message,e.stack); }
+}
+
+// MOUSE-TRACKING GLOW on knowledge cards
+function initCardGlow() {
+  document.querySelectorAll('.k-card').forEach(function(card) {
+    card.addEventListener('mousemove', function(e) {
+      var r = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  });
+}
+
+// -- DETAIL PANEL --
+var DETAILS = {
+  financials:{title:'Financial Architecture',secs:[
+    {lbl:'Key Metrics',rows:[
+      {l:'Annual Budget (2025)',v:'N100 billion',c:'good'},{l:'Total Disbursed (Feb 2026)',v:'>N37 billion',c:'good'},
+      {l:'NPL Rate',v:'0.0%',c:'good'},{l:'Mobility Credit Fund',v:'N20 billion',c:''},
+      {l:'C.A.L.M. Seed',v:'N2.5 billion',c:''},{l:'Audited Financials',v:'Not public',c:'bad'}
+    ]},
+    {lbl:'Confidence',rows:[
+      {l:'Disbursement data',v:'Self-disclosure only',c:'warn'},{l:'Sustainability model',v:'Inferred -- no P&L',c:'bad'},{l:'Fee structure',v:'Not disclosed',c:'bad'}
+    ]}
+  ]},
+  risk:{title:'Risk & Portfolio',secs:[
+    {lbl:'Portfolio Metrics',rows:[
+      {l:'NPL Rate',v:'0.0% (point-in-time)',c:'good'},{l:'Portfolio Size',v:'>N37B',c:'good'},
+      {l:'Primary Risk Control',v:'IPPIS payroll deductions',c:'good'},{l:'KYC',v:'NIN + BVN',c:'good'},
+      {l:'Scoring Range',v:'300-850',c:''},{l:'Risk-sharing formula',v:'Proprietary',c:'bad'}
+    ]},
+    {lbl:'Risk Flags',rows:[
+      {l:'Portfolio bias',v:'Civil servant skewed',c:'warn'},{l:'NIN gap (lowest quintile)',v:'Only 47% coverage',c:'bad'},{l:'Consequence framework',v:'Not legally enacted',c:'warn'}
+    ]}
+  ]},
+  policy:{title:'Legal & Governance',secs:[
+    {lbl:'Legal Status',rows:[
+      {l:'Current basis',v:'CAMA (private company)',c:'warn'},{l:'Statutory bill',v:'HB.2507 -- 2nd reading Oct 2025',c:'warn'},
+      {l:'Shareholder',v:'Ministry of Finance Inc.',c:''},{l:'Regulator',v:'CBN (DFI) + FCCPC',c:''},
+      {l:'Data regime',v:'NDPA 2023 + NDPR',c:'good'}
+    ]},
+    {lbl:'Board Composition',rows:[
+      {l:'Chairman',v:'Otunba Aderemi Abdul',c:''},{l:'MD/CEO',v:'Engr. Uzoma Nwagba',c:''},
+      {l:'ED Operations',v:'Olanike Kolawole',c:''},{l:'ED Credit',v:'Aisha Abdullahi',c:''},
+      {l:'Ex-Officio',v:'MoFI, NIMC, FCCPC, FMITI, MoF',c:''}
+    ]}
+  ]},
+  partners:{title:'PFI Ecosystem',secs:[
+    {lbl:'PFI Terms',rows:[
+      {l:'Credit Direct (FCMB)',v:'3.8-3.95% flat; up to N5M; 36mo',c:''},{l:'Ecobank Nigeria',v:'24hr disburse; up to 48mo',c:''},
+      {l:'Optimus Bank',v:'Renewable energy; 24mo; 48hr',c:''},{l:'Autochek/VFD MFB',v:'Mobility; 6-36mo',c:''},
+      {l:'Abbey Mortgage',v:'Housing + school fees',c:''},{l:'Wema Bank',v:'Solar; up to 12mo',c:''}
+    ]},
+    {lbl:'Eligibility',rows:[
+      {l:'CAC Registration',v:'Required',c:'good'},{l:'Tax Clearance (3yr)',v:'Required',c:'good'},
+      {l:'Audited Accounts (3yr)',v:'Required',c:'good'},{l:'PENCOM/NSITF/ITF',v:'Required',c:'good'},{l:'Insolvency affidavit',v:'Required',c:'good'}
+    ]}
+  ]},
+  programs:{title:'Thematic Programs',secs:[
+    {lbl:'Active Programs',rows:[
+      {l:'C.A.L.M.',v:'CNG + Solar; N2.5B seed',c:'good'},{l:'S.C.A.L.E.',v:'Local manufacturing; 1M target',c:''},
+      {l:'G.R.E.E.N',v:'Green dashboard; live',c:'good'},{l:'YouthCred',v:'NYSC/Youth; 400K target',c:''},
+      {l:'N20B Mobility Fund',v:'NADDC partnership; CNG + EVs',c:'good'},{l:'10,000 Women in Mobility',v:'All 36 states + FCT',c:'good'}
+    ]},
+    {lbl:'C.A.L.M. Metrics',rows:[
+      {l:'CNG payback period',v:'4-6 months',c:'good'},{l:'Solar cost reduction',v:'Up to 90%',c:'good'},
+      {l:'Solar monthly payment',v:'From N20,000/mo',c:''},{l:'Interest rates',v:'15-20% p.a.',c:''}
+    ]}
+  ]},
+  impact:{title:'Impact & Demographics',secs:[
+    {lbl:'Beneficiary Stats',rows:[
+      {l:'Applications processed',v:'1.6M+ (civil service)',c:'good'},{l:'Active beneficiaries',v:'200,000+',c:'good'},
+      {l:'First-time credit users',v:'50% of beneficiaries',c:'good'},{l:'Female beneficiaries',v:'49%',c:'good'},{l:'Youth (18-35)',v:'45%',c:'good'}
+    ]},
+    {lbl:'Operations',rows:[
+      {l:'Team size',v:'25 professionals',c:''},{l:'Female workforce',v:'56%',c:'good'},
+      {l:'Operations model',v:'100% digital/paperless',c:'good'},{l:'Geographic data',v:'Not published',c:'bad'}
+    ]}
+  ]},
+  tech:{title:'Technology Stack',secs:[
+    {lbl:'Core Systems',rows:[
+      {l:'Credit bureau anchor',v:'NIN (NIMC integration)',c:'good'},{l:'Scoring range',v:'300-850',c:''},
+      {l:'Payroll integration',v:'IPPIS (federal civil servants)',c:'good'},{l:'Workflow',v:'100% digital, paperless',c:'good'},
+      {l:'AI tools (mandatory)',v:'MS Copilot, ChatGPT',c:'good'},{l:'Data law compliance',v:'NDPA 2023 + GDPR-aligned',c:'good'}
+    ]},
+    {lbl:'Known Gaps',rows:[
+      {l:'Core vendors',v:'Not publicly named',c:'bad'},{l:'Scoring algorithm',v:'Proprietary',c:'bad'},{l:'Cybersecurity audit',v:'Not published',c:'warn'}
+    ]}
+  ]},
+  macro:{title:'Macro & Policy Context',secs:[
+    {lbl:'Strategic Targets',rows:[
+      {l:'Credit gap estimate',v:'N183 trillion',c:''},{l:'Inclusion target',v:'50% economically active by 2030',c:''},
+      {l:'GDP aspiration',v:'$1 trillion economy (2030)',c:''},{l:'Policy alignment',v:'Renewed Hope agenda',c:''}
+    ]},
+    {lbl:'Macro Risks',rows:[
+      {l:'Inflation exposure',v:'High -- CBN rate hikes',c:'warn'},{l:'Naira depreciation',v:'Erodes purchasing power',c:'warn'},
+      {l:'Fuel subsidy removal',v:'C.A.L.M. directly responds',c:'good'},{l:'Political continuity',v:'Tied to Tinubu administration',c:'warn'}
+    ]}
+  ]}
+};
+
+
+
+function showFlow(id, btn) {
+  document.querySelectorAll('.flow-tab').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  renderFlow(id);
+}
+
+function renderFlow(id) { /* standalone tab removed -- use buildFlowSVG for inline rendering */ }
+
+// -- SCENARIO --
+function updSc() {
+  document.getElementById('sv-npl').textContent = document.getElementById('sl-npl').value + '%';
+  document.getElementById('sv-priv').textContent = document.getElementById('sl-priv').value + '%';
+  document.getElementById('sv-cap').textContent = 'N' + document.getElementById('sl-cap').value + 'B';
+  document.getElementById('sv-law').textContent = document.getElementById('sl-law').value == 1 ? 'Yes' : 'No';
+}
+function runSc() {
+  var npl=+document.getElementById('sl-npl').value;
+  var priv=+document.getElementById('sl-priv').value;
+  var cap=+document.getElementById('sl-cap').value;
+  var law=+document.getElementById('sl-law').value;
+  var exp=(cap*(priv/100)*(npl/100)*0.6).toFixed(1);
+  var ben=Math.round((cap/37)*200000*(1-npl/20));
+  var sust=law?(npl<5?'Viable':'At Risk'):(npl<3?'Viable':'Critically Fragile');
+  var sc=sust==='Viable'?'pos':'neg';
+  var out=document.getElementById('scOut');
+  out.innerHTML =
+    '<div class="sc-metric"><span class="sc-ml">Guarantee Exposure (NB)</span><span class="sc-mv '+(+exp>5?'neg':'pos')+'">N'+exp+'B</span></div>'+
+    '<div class="sc-metric"><span class="sc-ml">Projected Beneficiaries</span><span class="sc-mv pos">'+ben.toLocaleString()+'+</span></div>'+
+    '<div class="sc-metric"><span class="sc-ml">Model Sustainability</span><span class="sc-mv '+sc+'">'+sust+'</span></div>'+
+    '<div class="sc-metric"><span class="sc-ml">Scale Pressure</span><span class="sc-mv">'+(priv>40?'High -- informal underwriting untested':'Moderate -- civil servant anchor intact')+'</span></div>'+
+    '<div class="sc-metric"><span class="sc-ml">Legal Risk</span><span class="sc-mv '+(law?'pos':'neg')+'">'+(law?'Low -- statutory powers active':'High -- CAMA limitations persist')+'</span></div>'+
+    '<div style="margin-top:8px;font-size:10px;color:var(--text3);font-family:ui-monospace,monospace">Indicative only. Based on institutional disclosures and DFI benchmarks.</div>';
+  out.classList.add('show');
+}
+// Build an SVG string for any flow (used both in Process tab AND inline in chat)
+function buildFlowSVG(id) {
+  var svgs = {
+    'lending': '<svg viewBox="0 0 1739 430" style="width:100%;border-radius:6px;display:block" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ahlending" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#108050"/></marker></defs><rect width="1739" height="430" fill="#f8fbf9"/><rect x="0" y="0" width="1739" height="30" fill="#0f3d2e"/><line x1="0" y1="30" x2="1739" y2="30" stroke="#0a5c38" stroke-width="1"/><text x="869" y="22" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#fff" letter-spacing="1.2">CONSUMER CREDIT LENDING FLOW</text><rect x="0" y="30" width="34" height="400" fill="#e8f4ef"/><line x1="34" y1="30" x2="34" y2="130" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,80) rotate(-90)"><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">BORROWER</text></g><line x1="0" y1="130" x2="1739" y2="130" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="130" x2="34" y2="230" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,180) rotate(-90)"><text x="0" y="-6" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">PARTICIPATING</text><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">FINANCIAL</text><text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">INST.</text></g><line x1="0" y1="230" x2="1739" y2="230" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="230" x2="34" y2="330" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,280) rotate(-90)"><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDICORP</text></g><line x1="0" y1="330" x2="1739" y2="330" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="330" x2="34" y2="430" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,380) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CBN /</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">REGULATOR</text></g><line x1="173" y1="80" x2="204" y2="80" stroke="#108050" stroke-width="1.5" marker-end="url(#ahlending)"/><path d="M266 106 L266 130 L421 130 L421 154" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahlending)"/><line x1="483" y1="180" x2="514" y2="180" stroke="#108050" stroke-width="1.5" marker-end="url(#ahlending)"/><line x1="638" y1="180" x2="669" y2="180" stroke="#108050" stroke-width="1.5" marker-end="url(#ahlending)"/><text x="653" y="176" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#fbbf24" font-style="italic">Yes</text><path d="M731 206 L731 230 L731 230 L731 254" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahlending)"/><line x1="793" y1="280" x2="824" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahlending)"/><path d="M886 254 L886 230 L1041 230 L1041 206" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahlending)"/><line x1="1103" y1="180" x2="1134" y2="180" stroke="#108050" stroke-width="1.5" marker-end="url(#ahlending)"/><path d="M1196 206 L1196 230 L1351 230 L1351 254" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahlending)"/><path d="M1351 306 L1351 330 L1351 330 L1351 354" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahlending)"/><line x1="1413" y1="280" x2="1444" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahlending)"/><ellipse cx="111" cy="80" rx="27" ry="16" fill="#108050" stroke="#065f38" stroke-width="2"/><text x="111" y="84" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">Start</text><rect x="204" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="266" y="73" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Submit</text><text x="266" y="83" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">application to</text><text x="266" y="93" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">PFI</text><rect x="359" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="421" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Verify NIN, BVN</text><text x="421" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">& eligibility</text><polygon points="576,150 624,180 576,210 528,180" fill="#fff" stroke="#111" stroke-width="2"/><text x="576" y="184" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#111">Eligible?</text><rect x="669" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Request credit</text><text x="731" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">guarantee</text><rect x="669" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="273" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Review &</text><text x="731" y="283" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">approve PFI</text><text x="731" y="293" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">request</text><rect x="824" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="886" y="273" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Issue guarantee</text><text x="886" y="283" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">& disburse</text><text x="886" y="293" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">funds</text><rect x="979" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1041" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Disburse loan</text><text x="1041" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">to borrower</text><rect x="1134" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1196" y="173" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Collect</text><text x="1196" y="183" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">repayments via</text><text x="1196" y="193" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">IPPIS</text><rect x="1289" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1351" y="273" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Monitor</text><text x="1351" y="283" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">portfolio & NPL</text><text x="1351" y="293" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">rate</text><rect x="1289" y="354" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1351" y="378" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Regulatory</text><text x="1351" y="388" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">reporting</text><ellipse cx="1506" cy="280" rx="22" ry="16" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/><text x="1506" y="284" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">End</text></svg>',
+    'pfi': '<svg viewBox="0 0 1739 430" style="width:100%;border-radius:6px;display:block" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ahpfi" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#108050"/></marker></defs><rect width="1739" height="430" fill="#f8fbf9"/><rect x="0" y="0" width="1739" height="30" fill="#0f3d2e"/><line x1="0" y1="30" x2="1739" y2="30" stroke="#0a5c38" stroke-width="1"/><text x="869" y="22" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#fff" letter-spacing="1.2">PFI ONBOARDING & VETTING PROCESS</text><rect x="0" y="30" width="34" height="400" fill="#e8f4ef"/><line x1="34" y1="30" x2="34" y2="130" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,80) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">APPLYING</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">INSTITUTION</text></g><line x1="0" y1="130" x2="1739" y2="130" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="130" x2="34" y2="230" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,180) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDICORP</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">PARTNERSHIPS</text></g><line x1="0" y1="230" x2="1739" y2="230" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="230" x2="34" y2="330" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,280) rotate(-90)"><text x="0" y="-6" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDIT RISK</text><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">&</text><text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">UNDERWRITING</text></g><line x1="0" y1="330" x2="1739" y2="330" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="330" x2="34" y2="430" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,380) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDICORP</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">MANAGEMENT</text></g><line x1="173" y1="80" x2="204" y2="80" stroke="#108050" stroke-width="1.5" marker-end="url(#ahpfi)"/><path d="M266 106 L266 130 L421 130 L421 154" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahpfi)"/><line x1="483" y1="180" x2="514" y2="180" stroke="#108050" stroke-width="1.5" marker-end="url(#ahpfi)"/><path d="M576 206 L576 230 L731 230 L731 254" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahpfi)"/><line x1="793" y1="280" x2="824" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahpfi)"/><path d="M886 306 L886 330 L1041 330 L1041 354" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahpfi)"/><text x="963" y="326" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#fbbf24" font-style="italic">Yes</text><path d="M1041 354 L1041 280 L1196 280 L1196 206" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahpfi)"/><path d="M1196 154 L1196 130 L1351 130 L1351 106" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahpfi)"/><line x1="1103" y1="380" x2="1444" y2="380" stroke="#108050" stroke-width="1.5" marker-end="url(#ahpfi)"/><ellipse cx="111" cy="80" rx="27" ry="16" fill="#108050" stroke="#065f38" stroke-width="2"/><text x="111" y="84" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">Start</text><rect x="204" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="266" y="73" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Submit</text><text x="266" y="83" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">expression of</text><text x="266" y="93" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">interest</text><rect x="359" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="421" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Acknowledge &</text><text x="421" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">log application</text><rect x="514" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="576" y="173" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Review CBN</text><text x="576" y="183" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">licence &</text><text x="576" y="193" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">compliance</text><rect x="669" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="278" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Conduct risk</text><text x="731" y="288" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">assessment</text><polygon points="886,250 934,280 886,310 838,280" fill="#fff" stroke="#111" stroke-width="2"/><text x="886" y="284" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#111">Approved?</text><rect x="979" y="354" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1041" y="378" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Board approval</text><text x="1041" y="388" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">& sign MOU</text><rect x="1134" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1196" y="173" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Onboard PFI &</text><text x="1196" y="183" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">activate</text><text x="1196" y="193" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">account</text><rect x="1289" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1351" y="78" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Begin credit</text><text x="1351" y="88" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">disbursement</text><ellipse cx="1506" cy="380" rx="22" ry="16" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/><text x="1506" y="384" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">End</text></svg>',
+    'scoring': '<svg viewBox="0 0 1739 430" style="width:100%;border-radius:6px;display:block" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ahscoring" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#108050"/></marker></defs><rect width="1739" height="430" fill="#f8fbf9"/><rect x="0" y="0" width="1739" height="30" fill="#0f3d2e"/><line x1="0" y1="30" x2="1739" y2="30" stroke="#0a5c38" stroke-width="1"/><text x="869" y="22" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#fff" letter-spacing="1.2">NIN CREDIT SCORING PIPELINE</text><rect x="0" y="30" width="34" height="400" fill="#e8f4ef"/><line x1="34" y1="30" x2="34" y2="130" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,80) rotate(-90)"><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">BORROWER</text></g><line x1="0" y1="130" x2="1739" y2="130" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="130" x2="34" y2="230" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,180) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">PFI LOAN</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">OFFICER</text></g><line x1="0" y1="230" x2="1739" y2="230" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="230" x2="34" y2="330" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,280) rotate(-90)"><text x="0" y="-6" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDICORP</text><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">SCORING</text><text x="0" y="14" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">ENGINE</text></g><line x1="0" y1="330" x2="1739" y2="330" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="330" x2="34" y2="430" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,380) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">NIMC / DATA</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">SOURCES</text></g><line x1="173" y1="80" x2="204" y2="80" stroke="#108050" stroke-width="1.5" marker-end="url(#ahscoring)"/><path d="M266 106 L266 130 L421 130 L421 154" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahscoring)"/><path d="M421 206 L421 280 L576 280 L576 354" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahscoring)"/><path d="M576 354 L576 330 L731 330 L731 306" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahscoring)"/><line x1="793" y1="280" x2="824" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahscoring)"/><line x1="948" y1="280" x2="979" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahscoring)"/><text x="963" y="276" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#fbbf24" font-style="italic">Yes</text><path d="M1041 254 L1041 230 L1196 230 L1196 206" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahscoring)"/><path d="M1196 154 L1196 130 L1351 130 L1351 106" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahscoring)"/><line x1="1103" y1="280" x2="1444" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahscoring)"/><ellipse cx="111" cy="80" rx="27" ry="16" fill="#108050" stroke="#065f38" stroke-width="2"/><text x="111" y="84" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">Start</text><rect x="204" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="266" y="78" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Provide NIN &</text><text x="266" y="88" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">BVN consent</text><rect x="359" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="421" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Submit NIN to</text><text x="421" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">scoring engine</text><rect x="514" y="354" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="576" y="378" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Retrieve</text><text x="576" y="388" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">identity record</text><rect x="669" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="278" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Run credit</text><text x="731" y="288" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">scoring model</text><polygon points="886,250 934,280 886,310 838,280" fill="#fff" stroke="#111" stroke-width="2"/><text x="886" y="284" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#111">Score sufficient?</text><rect x="979" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1041" y="273" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Generate</text><text x="1041" y="283" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">approval</text><text x="1041" y="293" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">recommendation</text><rect x="1134" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1196" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Communicate</text><text x="1196" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">outcome to PFI</text><rect x="1289" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1351" y="73" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Receive</text><text x="1351" y="83" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">decision</text><text x="1351" y="93" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">notification</text><ellipse cx="1506" cy="280" rx="22" ry="16" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/><text x="1506" y="284" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">End</text></svg>',
+    'capital': '<svg viewBox="0 0 1739 430" style="width:100%;border-radius:6px;display:block" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ahcapital" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#108050"/></marker></defs><rect width="1739" height="430" fill="#f8fbf9"/><rect x="0" y="0" width="1739" height="30" fill="#0f3d2e"/><line x1="0" y1="30" x2="1739" y2="30" stroke="#0a5c38" stroke-width="1"/><text x="869" y="22" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#fff" letter-spacing="1.2">CAPITAL DEPLOYMENT PIPELINE</text><rect x="0" y="30" width="34" height="400" fill="#e8f4ef"/><line x1="34" y1="30" x2="34" y2="130" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,80) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">FEDERAL</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">GOVERNMENT</text></g><line x1="0" y1="130" x2="1739" y2="130" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="130" x2="34" y2="230" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,180) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">FINANCE &</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">TREASURY</text></g><line x1="0" y1="230" x2="1739" y2="230" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="230" x2="34" y2="330" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,280) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDICORP</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">BOARD</text></g><line x1="0" y1="330" x2="1739" y2="330" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="330" x2="34" y2="430" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,380) rotate(-90)"><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">PFI NETWORK</text></g><line x1="173" y1="80" x2="204" y2="80" stroke="#108050" stroke-width="1.5" marker-end="url(#ahcapital)"/><path d="M266 106 L266 130 L421 130 L421 154" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M421 206 L421 230 L576 230 L576 254" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M576 254 L576 230 L731 230 L731 206" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M731 206 L731 280 L731 280 L731 354" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M731 354 L731 330 L886 330 L886 306" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M886 254 L886 230 L1041 230 L1041 206" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><text x="963" y="226" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#fbbf24" font-style="italic">Yes</text><path d="M1041 206 L1041 280 L1196 280 L1196 354" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M1196 354 L1196 280 L1351 280 L1351 206" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><path d="M1351 206 L1351 230 L1506 230 L1506 254" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahcapital)"/><ellipse cx="111" cy="80" rx="27" ry="16" fill="#108050" stroke="#065f38" stroke-width="2"/><text x="111" y="84" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">Start</text><rect x="204" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="266" y="73" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Appropriate</text><text x="266" y="83" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">N100B Consumer</text><text x="266" y="93" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Credit Fund</text><rect x="359" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="421" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Receive & log</text><text x="421" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">allocation</text><rect x="514" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="576" y="278" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Approve capital</text><text x="576" y="288" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">deployment plan</text><rect x="669" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="173" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Structure</text><text x="731" y="183" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">wholesale</text><text x="731" y="193" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">liquidity lines</text><rect x="669" y="354" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="378" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">PFI applies for</text><text x="731" y="388" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">liquidity line</text><polygon points="886,250 934,280 886,310 838,280" fill="#fff" stroke="#111" stroke-width="2"/><text x="886" y="284" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#111">PFI compliant?</text><rect x="979" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1041" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Disburse funds</text><text x="1041" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">to PFIs</text><rect x="1134" y="354" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1196" y="378" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">On-lend to</text><text x="1196" y="388" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">borrowers</text><rect x="1289" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1351" y="173" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Monitor</text><text x="1351" y="183" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">deployment &</text><text x="1351" y="193" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">report</text><ellipse cx="1506" cy="280" rx="22" ry="16" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/><text x="1506" y="284" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">End</text></svg>',
+    'default': '<svg viewBox="0 0 1894 430" style="width:100%;border-radius:6px;display:block" xmlns="http://www.w3.org/2000/svg"><defs><marker id="ahdefault" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><polygon points="0 0,7 3.5,0 7" fill="#108050"/></marker></defs><rect width="1894" height="430" fill="#f8fbf9"/><rect x="0" y="0" width="1894" height="30" fill="#0f3d2e"/><line x1="0" y1="30" x2="1894" y2="30" stroke="#0a5c38" stroke-width="1"/><text x="947" y="22" text-anchor="middle" font-family="Arial" font-size="10" font-weight="bold" fill="#fff" letter-spacing="1.2">DEFAULT & RECOVERY PROCESS</text><rect x="0" y="30" width="34" height="400" fill="#e8f4ef"/><line x1="34" y1="30" x2="34" y2="130" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,80) rotate(-90)"><text x="0" y="4" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">BORROWER</text></g><line x1="0" y1="130" x2="1894" y2="130" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="130" x2="34" y2="230" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,180) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">PFI</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">COLLECTIONS</text></g><line x1="0" y1="230" x2="1894" y2="230" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="230" x2="34" y2="330" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,280) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">CREDICORP</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">RISK</text></g><line x1="0" y1="330" x2="1894" y2="330" stroke="#c5ddd5" stroke-width="1.5"/><line x1="34" y1="330" x2="34" y2="430" stroke="#a8cfc3" stroke-width="1"/><g transform="translate(17,380) rotate(-90)"><text x="0" y="-1" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">LEGAL &</text><text x="0" y="9" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#0f3d2e" letter-spacing="0.4">ENFORCEMENT</text></g><line x1="173" y1="80" x2="204" y2="80" stroke="#108050" stroke-width="1.5" marker-end="url(#ahdefault)"/><path d="M266 106 L266 130 L421 130 L421 154" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahdefault)"/><line x1="483" y1="180" x2="514" y2="180" stroke="#108050" stroke-width="1.5" marker-end="url(#ahdefault)"/><line x1="638" y1="180" x2="669" y2="180" stroke="#108050" stroke-width="1.5" marker-end="url(#ahdefault)"/><path d="M731 206 L731 230 L886 230 L886 254" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahdefault)"/><text x="808" y="226" text-anchor="middle" font-family="Arial" font-size="7.5" fill="#fbbf24" font-style="italic">No</text><line x1="948" y1="280" x2="979" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahdefault)"/><path d="M1041 306 L1041 330 L1196 330 L1196 354" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahdefault)"/><line x1="1258" y1="380" x2="1289" y2="380" stroke="#108050" stroke-width="1.5" marker-end="url(#ahdefault)"/><path d="M1351 354 L1351 330 L1506 330 L1506 306" stroke="#108050" stroke-width="1.5" fill="none" marker-end="url(#ahdefault)"/><line x1="1568" y1="280" x2="1599" y2="280" stroke="#108050" stroke-width="1.5" marker-end="url(#ahdefault)"/><ellipse cx="111" cy="80" rx="27" ry="16" fill="#108050" stroke="#065f38" stroke-width="2"/><text x="111" y="84" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">Start</text><rect x="204" y="54" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="266" y="78" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Miss loan</text><text x="266" y="88" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">repayment</text><rect x="359" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="421" y="178" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Flag account as</text><text x="421" y="188" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">overdue</text><rect x="514" y="154" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="576" y="173" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Soft</text><text x="576" y="183" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">collections:</text><text x="576" y="193" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">call & SMS</text><polygon points="731,150 779,180 731,210 683,180" fill="#fff" stroke="#111" stroke-width="2"/><text x="731" y="184" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#111">Payment received?</text><rect x="824" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="886" y="273" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Notify</text><text x="886" y="283" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">CREDICORP of</text><text x="886" y="293" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">NPL</text><rect x="979" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1041" y="273" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Invoke NIN</text><text x="1041" y="283" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">consequence</text><text x="1041" y="293" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">framework</text><rect x="1134" y="354" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1196" y="378" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Legal recovery</text><text x="1196" y="388" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">proceedings</text><polygon points="1351,350 1399,380 1351,410 1303,380" fill="#fff" stroke="#111" stroke-width="2"/><text x="1351" y="384" text-anchor="middle" font-family="Arial" font-size="7.5" font-weight="bold" fill="#111">Recovered?</text><rect x="1444" y="254" width="124" height="52" rx="5" fill="#fff" stroke="#111" stroke-width="2"/><text x="1506" y="278" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">Update NPL</text><text x="1506" y="288" text-anchor="middle" font-family="Arial" font-size="8" font-weight="bold" fill="#111">reporting</text><ellipse cx="1661" cy="280" rx="22" ry="16" fill="#991b1b" stroke="#7f1d1d" stroke-width="2"/><text x="1661" y="284" text-anchor="middle" font-family="Arial" font-size="9" font-weight="bold" fill="#fff">End</text></svg>',
+  };
+  return svgs[id] || '';
+}
+
+// Legend HTML for inline flow display
+function flowLegend() { return ''; }
+
+// jumpToFlow -- kept for inline flow rendering context link
+function jumpToFlow(id) { /* process tab removed */ }
+
+function buildBubble(r) {
+  var h = '';
+  h += '<div class="layer-body" style="font-size:13.5px;line-height:1.74">' + r.fact + '</div>';
+
+  // Inline flow SVG if response has a flowId
+  if (r.flowId) {
+    h += '<div style="margin:4px 0 2px">';
+    h += buildFlowSVG(r.flowId);
+    
+    h += '</div>';
+  }
+
+  if (mode === 'analytical' || mode === 'scenario' || mode === 'compare') {
+    h += '<div class="layer"><span class="layer-tag insight">Analytical Insight</span><div class="layer-body">' + r.insight + '</div></div>';
+  }
+  if (mode === 'scenario') {
+    h += '<div class="layer"><span class="layer-tag insight">Scenario Implication</span><div class="layer-body">Use <strong>Analyst Tools &rarr; Scenario Engine</strong> to simulate how changes in NPL rate, capital deployment, or HB.2507 enactment affect this finding.</div></div>';
+  }
+  if (mode !== 'scenario' && (!r.consumer || mode !== 'factual')) {
+    h += '<div class="layer"><span class="layer-tag gap">Intelligence Gap</span><div class="layer-body">' + r.gap + '</div></div>';
+  }
+  if (!r.consumer || mode !== 'factual') {
+    h += '<div class="conf ' + r.ccls + '"><span class="conf-lbl">CONFIDENCE</span><div class="conf-bar"><div class="conf-fill" style="width:' + r.conf + '%"></div></div><span class="conf-pct">' + r.conf + '%</span></div>';
+  }
+  return h;
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  var lfEl  = document.getElementById('lf');
+  var av0El = document.getElementById('av0');
+  if (lfEl)  lfEl.src  = LOGO_FULL;
+  if (av0El) av0El.src = LOGO_MARK;
+  window.LMARK = LOGO_MARK;
+  window.LFULL = LOGO_FULL;
+  buildGrid();
+  renderFlow('lending');
+  initCardGlow();
+});
+
+
+function typewriterStream(el, html, onDone) {
+  // Strip HTML tags to get plain text length, then re-add HTML progressively
+  // Simpler: split into words and add one at a time
+  var words = html.split(/(<[^>]+>|[^<\s]+|\s+)/g).filter(Boolean);
+  var current = '';
+  var i = 0;
+  var timer = setInterval(function() {
+    if (i >= words.length) {
+      clearInterval(timer);
+      if (onDone) onDone();
+      return;
+    }
+    // Add next token (word or tag)
+    var token = words[i];
+    current += token;
+    el.innerHTML = current;
+    // Scroll parent
+    var msgs = document.getElementById('chatMsgs');
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+    i++;
+  }, 18);
+}
+
+function makeTimestamp() {
+  var now = new Date();
+  var h = now.getHours(); var m = now.getMinutes();
+  var ampm = h >= 12 ? 'PM' : 'AM';
+  h = h % 12 || 12;
+  return h + ':' + (m < 10 ? '0' : '') + m + ' ' + ampm;
+}
+
+function makeCopyBtn(bubble) {
+  var btn = document.createElement('button');
+  btn.className = 'copy-btn';
+  btn.textContent = 'COPY';
+  btn.onclick = function() {
+    var text = bubble.innerText || bubble.textContent;
+    navigator.clipboard.writeText(text).then(function() {
+      btn.textContent = 'COPIED';
+      btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1800);
+    }).catch(function() {
+      // Fallback
+      var ta = document.createElement('textarea');
+      ta.value = bubble.innerText;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'COPIED'; btn.classList.add('copied');
+      setTimeout(function(){ btn.textContent = 'COPY'; btn.classList.remove('copied'); }, 1800);
+    });
+  };
+  return btn;
+}
+
+function openFlowModal(svgHtml) {
+  var modal = document.getElementById('flowModal');
+  var content = document.getElementById('flowModalContent');
+  if (!modal || !content) return;
+  content.innerHTML = svgHtml;
+  modal.style.display = 'flex';
+  modal.style.alignItems = 'center';
+  modal.style.justifyContent = 'center';
+  document.body.style.overflow = 'hidden';
+}
+function closeFlowModal() {
+  var modal = document.getElementById('flowModal');
+  if (modal) modal.style.display = 'none';
+  document.body.style.overflow = '';
+}
+
+function makeFlowClickable(container) {
+  var svgEls = container.querySelectorAll('svg');
+  svgEls.forEach(function(svg) {
+    svg.classList.add('flow-clickable');
+    svg.title = 'Click to expand';
+    svg.onclick = function() { openFlowModal(svg.outerHTML); };
+  });
+}
+
+function setSendLoading(on) {
+  var btn = document.querySelector('.send');
+  if (!btn) return;
+  if (on) {
+    btn.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="5" stroke="#fff" stroke-width="2" fill="none" stroke-dasharray="20" stroke-dashoffset="10"/></svg>';
+    btn.classList.add('loading');
+  } else {
+    btn.innerHTML = '&#8593;';
+    btn.classList.remove('loading');
+  }
+}
+
+function animateCount(el) {
+  var target = parseFloat(el.getAttribute('data-target'));
+  var prefix = el.getAttribute('data-prefix') || '';
+  var suffix = el.getAttribute('data-suffix') || '';
+  var duration = 1200;
+  var start = null;
+  function step(ts) {
+    if (!start) start = ts;
+    var progress = Math.min((ts - start) / duration, 1);
+    var ease = 1 - Math.pow(1 - progress, 3);
+    var val = Math.round(target * ease * 10) / 10;
+    // Format like original
+    var display = prefix + (Number.isInteger(val) ? val : val.toFixed(1)) + suffix;
+    el.textContent = display;
+    if (progress < 1) requestAnimationFrame(step);
+    else el.textContent = prefix + target + suffix;
+  }
+  requestAnimationFrame(step);
+}
+
+function clearChat() {
+  var msgs = document.getElementById('chatMsgs');
+  if (!msgs) return;
+  // Clear all messages
+  msgs.innerHTML = '';
+  // Re-add welcome message
+  var welcome = document.createElement('div');
+  welcome.className = 'msg';
+  welcome.innerHTML = '<div class="avatar ai"><img id="av0r" style="width:100%;height:100%;object-fit:cover;border-radius:50%" alt="C"></div>'
+    + '<div class="msg-body"><div class="bubble ai">'
+    + '<div class="layer">'
+    + '<span class="layer-tag fact">Hello</span>'
+    + '<div class="layer-body">My name is <strong>Eric</strong>, the CREDICORP Internal Knowledge Assistant.<br><br>'
+    + 'I support day-to-day operational queries across all CREDICORP units -- credit risk, loan operations, compliance, finance, HR, technology, and more.'
+    + (staffName ? '<br><br>Welcome back, <strong>' + staffName + '</strong>. How can I assist you today?' : '<br><br>May I have your name to get started?')
+    + '</div></div>'
+    + '<div class="stats">'
+    + '<div class="stat"><div class="stat-v">N37B+</div><div class="stat-k">Disbursed</div></div>'
+    + '<div class="stat"><div class="stat-v">200K+</div><div class="stat-k">Beneficiaries</div></div>'
+    + '<div class="stat"><div class="stat-v">0.0%</div><div class="stat-k">NPL rate</div></div>'
+    + '<div class="stat"><div class="stat-v">31</div><div class="stat-k">PFI partners</div></div>'
+    + '</div>'
+    + '</div></div>';
+  msgs.appendChild(welcome);
+  var av = document.getElementById('av0r');
+  if (av) av.src = LOGO_MARK;
+  escState = null;
+  busy = false;
+  setSendLoading(false);
+}
+
+
+window.addEventListener('DOMContentLoaded',function(){
+  var lf=document.getElementById('lf');
+  var av=document.getElementById('av0');
+  if(lf)lf.src=LOGO_FULL;
+  if(av)av.src=LOGO_MARK;
+  document.documentElement.style.setProperty('--wm-logo','url('+LOGO_FULL+')');
+  initCardGlow();
+  // Count-up animation on stat cards
+  setTimeout(function(){
+    document.querySelectorAll('.stat-v[data-target]').forEach(function(el){
+      animateCount(el);
+    });
+  }, 400);
+  // ESC key closes flow modal
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeFlowModal();
+  });
+  // Click outside modal content closes it
+  document.getElementById('flowModal').addEventListener('click', function(e){
+    if (e.target === this) closeFlowModal();
+  });
+});
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+</script>
+
+<div id="flowModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.88);align-items:center;justify-content:center;padding:24px;box-sizing:border-box">
+  <div style="position:relative;width:100%;max-width:1200px;max-height:90vh;overflow:auto;border-radius:10px">
+    <button onclick="closeFlowModal()" style="position:fixed;top:20px;right:24px;background:#108050;color:#fff;border:none;border-radius:50%;width:36px;height:36px;font-size:18px;cursor:pointer;z-index:10000;display:flex;align-items:center;justify-content:center">&#x2715;</button>
+    <div id="flowModalContent"></div>
+  </div>
+</div>
+</body>
+</html>
